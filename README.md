@@ -1,0 +1,26 @@
+# 🦉 Cuaderno de Notas de Iria
+
+Cuaderno docente para Android y Windows con tres evaluaciones, actividades ponderadas, nota final, observaciones y calendario. Disponible en gallego, euskera, catalán y español.
+
+## Descargas
+
+| Plataforma | Versión | Descarga |
+| --- | --- | --- |
+| Android 8 o posterior | 1.1 | [Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Iria.apk) |
+| Windows · Estándar | 1.46 | [Estandar.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Estandar.exe) |
+| Windows · Protegida | 1.46 | [Protegida.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Protegida.exe) |
+
+## Actualizaciones
+
+Instala primero la versión correspondiente a tu dispositivo y edición. Las versiones anteriores a Android 1.1 y Windows 1.46 necesitan esta primera actualización manual.
+
+- **Android** busca nuevas versiones al abrir la aplicación. También puedes pulsar **Archivo → Buscar actualizaciones**. Comprueba el paquete, la versión y la firma antes de abrir el instalador del sistema. Android puede solicitar permiso para instalar aplicaciones desde esta fuente.
+- **Windows** consulta al iniciar la versión de su edición. Si aceptas, comprueba la firma del manifiesto y el hash del ejecutable. Cierra y vuelve a abrir la aplicación para aplicar la actualización. Utiliza una carpeta con permisos de escritura.
+
+## Datos
+
+La consulta de actualizaciones funciona sin iniciar sesión. Este repositorio distribuye el programa. Nunca publiques aquí cuadernos, copias, credenciales ni datos del alumnado.
+
+La sincronización opcional de Android usa un repositorio privado independiente en la cuenta de cada usuario. Para transferir datos entre Android y Windows utiliza **Exportar cuaderno** e **Importar cuaderno**.
+
+[Guía de Android](Guia-Android.txt)
