@@ -13,7 +13,12 @@ function B(){return G().terms[term]}
 function init(){db={format:'Curuxa-1',theme:'claro',locale:'gl',tab:0,calendar:{},items:[],selected:uid()};let g=group('Grupo 1');addRow(g,'');db.items.push({day:'',id:db.selected,data:g})}
 function validate(d){
  if(!d||!Number.isInteger(d.tab)||d.tab<0||d.tab>4||d.format!=='Curuxa-1'||!['gl','es','ca','eu'].includes(d.locale)||!['negro','oscuro','claro'].includes(d.theme)||!d.items.some(x=>x.day===''&&x.id===d.selected))throw Error();
- d.calendar=d.calendar||{};let keys=new Set();
+ d.calendar=d.calendar||{};
+ if(d.reminders){
+ if(typeof d.reminders!=='object'||Array.isArray(d.reminders))throw Error();
+ for(let [k,v] of Object.entries(d.reminders))if(!d.calendar[k]||typeof v!=='string'||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(v))delete d.reminders[k]
+ }
+ let keys=new Set();
  for(let x of d.items){
  if(!/^[a-f0-9]{32}$/.test(x.id)||typeof x.day!=='string'||(x.day&&!/^\d{4}-\d\d-\d\d$/.test(x.day))||keys.has(x.id+x.day)||!x.data.name||x.data.terms.length!==3)throw Error();keys.add(x.id+x.day);
  for(let b of x.data.terms){
@@ -24,7 +29,12 @@ function validate(d){
  }return d
 }
 function toast(v){$('toast').textContent=v;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3600)}
-function persist(){if(!Iria.save(str({db,rev,dirty}))){alert(t('Error al guardar'));throw Error()}}
+let scheduled='';
+function updateAlarms(){
+ let current=str(db.reminders||{});
+ if(scheduled!==current&&typeof Iria.reschedule==='function'){Iria.reschedule();scheduled=current}
+}
+function persist(){if(!Iria.save(str({db,rev,dirty}))){alert(t('Error al guardar'));throw Error()}updateAlarms()}
 function state(){return {d:str(db),term,page,m:+month}}
 function change(fn,refresh=true){let old=state();try{fn();dirty=true;persist()}catch(e){db=JSON.parse(old.d);render();throw e}past.push(old);if(past.length>10)past.shift();future=[];if(refresh)render()}
 function travel(next){let from=next?future:past;if(!from.length)return;let x=from.pop();(next?past:future).push(state());db=JSON.parse(x.d);month=new Date(x.m);page=x.page;term=x.term;dirty=true;persist();render()}
@@ -74,11 +84,36 @@ function grades(){let b=B(),w=weight(b);
 return '<div class="row tabs">'+[0,1,2].map(i=>btn((i+1)+' · '+t('Eval.'),'pick('+i+')',term===i?'on':'')).join('')+'</div><div class="row">'+btn('＋ '+t('Alumno'),'student(-1,true)')+btn('＋ '+t('Actividad'),'activity('+b.cols.length+')','primary')+'</div><div class="stripe">'+t('Peso total')+' · '+fmt(w)+' % '+(w!==100?' ⚠ '+t('Revisar'):'')+'</div><div class="scroll"><table><thead><tr><th>'+t('Alumno')+'</th>'+b.cols.map((c,j)=>'<th>'+btn(esc(c)+'<br>'+esc(b.weights[j])+' %'+(b.included[j]?' · '+(b.directTen?t('Puntos'):t('Décimas')):''),'activity('+j+')')+'</th>').join('')+'<th>Total / 10</th></tr></thead><tbody>'+b.rows.map((r,i)=>'<tr><td>'+btn(esc(r[0]||t('Nombre')+' +'),'student('+i+')',b.notes[i][0]?'flag':'')+'</td>'+b.cols.map((_,j)=>'<td><div class="'+(b.notes[i][j+1]?'flag':'')+'"><input aria-label="'+esc(b.cols[j])+'" inputmode="decimal" value="'+esc(r[j+1])+'" onchange="grade(this,'+i+','+j+')" onfocus="this.select()"><button style="min-height:22px;padding:0;color:var(--mute)" onclick="note('+i+','+j+')">✎</button></div></td>').join('')+'<td id="s'+i+'">'+total(score(b,i))+'</td></tr>').join('')+'</tbody></table></div><p class="sub">'+t('Toca el nombre o la actividad para editar. Usa ✎ para anotar.')+'</p>'}
 function finalView(){return '<h2 style="margin-top:20px">'+t('Nota final')+'</h2><p class="sub">'+t('Media de las tres evaluaciones completas')+'</p>'+B().rows.map((r,i)=>{let a=G().terms.map(b=>score(b,i)),v=a.includes(null)?null:a.reduce((x,y)=>x+y)/3;return '<div class="card row"><div>'+btn(esc(r[0]||'—'),'student('+i+')')+'<p>'+a.map(fmt).join(' · ')+'</p></div><div style="text-align:right">'+total(v)+'</div></div>'}).join('')}
 function shiftMonth(k){month=k?new Date(month.getFullYear(),month.getMonth()+k,1):new Date();month.setDate(1);render()}
-function day(n){let d=new Date(month.getFullYear(),month.getMonth(),n),key=iso(d);box(d.toLocaleDateString(db.locale,{day:'numeric',month:'long',year:'numeric'}),'<textarea rows="6" id="obs">'+esc(db.calendar[key])+'</textarea>'+(db.calendar[key]?btn(t('Eliminar'),"$('obs').value='';accept()",'danger'):''),()=>change(()=>{let v=$('obs').value.trim();if(v)db.calendar[key]=v;else delete db.calendar[key]}))}
+function openReminder(){
+ let key=Iria.takeDay();if(!key||!db.calendar[key])return;
+ let date=new Date(key+'T12:00');month=new Date(date.getFullYear(),date.getMonth(),1);go(2);day(date.getDate())
+}
+function day(n){
+ let d=new Date(month.getFullYear(),month.getMonth(),n),key=iso(d),old=(db.reminders||{})[key]||'';
+ let now=new Date(Date.now()+120000),clock=old||(key===iso(now)?pad(now.getHours())+':'+pad(now.getMinutes()):'09:00');
+ let html='<textarea rows="4" id="obs">'+esc(db.calendar[key])+'</textarea>'+check('Notificar','notify',!!old)+
+ '<div id="when"><label>'+t('Hora')+'<input type="time" id="clock" value="'+esc(clock)+'"></label>'+
+ (!Iria.notifications()?btn(t('Permitir notificaciones'),'Iria.alarmSettings(false)'):'')+
+ (!Iria.precise()?'<p class="sub">'+t('Android puede retrasar el aviso.')+'</p>'+btn(t('Permitir alarmas exactas'),'Iria.alarmSettings(true)'):'')+'</div>';
+ if(db.calendar[key])html+=btn(t('Eliminar'),"$('obs').value='';$('notify').checked=false;accept()",'danger');
+ box(d.toLocaleDateString(db.locale,{day:'numeric',month:'long',year:'numeric'}),html,()=>{
+  let v=$('obs').value.trim(),at=$('notify').checked?$('clock').value:'';
+  if($('notify').checked&&(!v||!at)){toast(t('Escribe una nota y elige una hora'));return false}
+  if(at&&at!==old&&!(new Date(key+'T'+at).getTime()>Date.now())){toast(t('Elige una hora futura'));return false}
+  change(()=>{
+   if(v)db.calendar[key]=v;else delete db.calendar[key];
+   if(!db.reminders)db.reminders={};
+   if(at)db.reminders[key]=at;else delete db.reminders[key]
+  });
+  if(at&&!Iria.notifications())Iria.permission()
+ });
+ let toggle=()=>$('when').hidden=!$('notify').checked;
+ $('notify').onchange=toggle;toggle()
+}
 function calendar(){
  let start=(month.getDay()+6)%7,days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),events='';
  let grid=Array.from({length:7},(_,i)=>'<small>'+new Date(2024,0,i+1).toLocaleDateString(db.locale,{weekday:'short'})+'</small>').join('')+'<i></i>'.repeat(start);
- for(let i=1;i<=days;i++){let d=new Date(month.getFullYear(),month.getMonth(),i),v=db.calendar[iso(d)],act='day('+i+')';grid+=btn(i,act,(v?'marked flag ':'')+(iso(d)===iso(new Date())?'today':''));if(v)events+=btn('<b>'+i+'</b><span>'+esc(v)+'</span>',act,'entry')}
+ for(let i=1;i<=days;i++){let d=new Date(month.getFullYear(),month.getMonth(),i),v=db.calendar[iso(d)],act='day('+i+')';grid+=btn(i,act,(v?'marked flag ':'')+(iso(d)===iso(new Date())?'today':''));if(v)events+=btn('<b>'+i+'</b><span>'+((db.reminders||{})[iso(d)]?'<strong>⏰ '+esc(db.reminders[iso(d)])+'</strong><br>':'')+esc(v)+'</span>',act,'entry')}
  return '<div class="row">'+btn('←','shiftMonth(-1)','fit')+'<h1 style="text-align:center">'+month.toLocaleDateString(db.locale,{month:'long',year:'numeric'})+'</h1>'+btn('→','shiftMonth(1)','fit')+'</div><div class="grid">'+grid+'</div>'+btn(t('Hoy'),'shiftMonth(0)')+events
 }
 function settings(){box(t('Ajustes'),'<label>'+t('Idioma')+'</label>'+select([['gl','Galego'],['eu','Euskara'],['ca','Català'],['es','Español']],db.locale,'')+'<label>'+t('Tema')+'</label>'+select(['claro','oscuro','negro'].map((x,i)=>[x,t(['Claro','Oscuro','Negro'][i])]),db.theme,'')+'<p class="sub">'+t('Evita mostrar datos del alumnado.')+'</p>'+btn(t('Permitir capturas durante 1 minuto'),'capture()'),()=>{let a=$('overlay').querySelectorAll('select');if(db.locale!==a[0].value||db.theme!==a[1].value)dirty=true;db.locale=a[0].value;db.theme=a[1].value;persist();render()})}
@@ -91,7 +126,7 @@ function files(){
  '<p class="sub">'+(linked?esc(Iria.login())+'/Cuaderno-Data · '+t(dirty?'Cambios pendientes':'Copia cifrada'):t('Repositorio privado · solo para Iria'))+'</p></section>'+
  '<section><details><summary>'+t('Copias del cuaderno')+'</summary>'+btn(t('Exportar cuaderno'),"ask('book')")+btn(t('Importar cuaderno'),"ask('read')")+btn(t('Recuperar copia anterior'),'restoreAll()')+'</details></section>'+
  '<section><details><summary>'+t('Ajustes')+' · GitHub</summary>'+account+'</details></section>'+
- '<section><details><summary>Iria · Android 1.4</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
+ '<section><details><summary>Iria · Android 1.5</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
 }
 function syncAll(){
  if(Iria.remembered()){runSync('',false);return}
@@ -147,7 +182,7 @@ function ask(op){let connect=op==='connect',write=op==='book';
  },'Continuar')}
 function replaceAll(d,sha,automatic=false){validate(d);if(!automatic&&!confirm(t('Reemplazar todo el cuaderno')+'?'))return;
  if(!Iria.previous(str(db)))throw Error();
- if(!Iria.save(str({db:d,rev:sha,dirty:!sha})))throw Error();db=d;rev=sha;dirty=!sha;past=[];future=[];term=db.tab<3?db.tab:0;go(automatic?3:db.tab===3?1:db.tab===4?2:0)}
+ if(!Iria.save(str({db:d,rev:sha,dirty:!sha})))throw Error();db=d;rev=sha;dirty=!sha;updateAlarms();past=[];future=[];term=db.tab<3?db.tab:0;go(automatic?3:db.tab===3?1:db.tab===4?2:0)}
 function restoreAll(){try{replaceAll(JSON.parse(Iria.previous('')),'')}catch(e){toast(t('Sin copias'))}}
 function restore(){closeBox();let list=db.items.filter(x=>x.day).sort((a,b)=>b.day.localeCompare(a.day));if(!list.length){toast(t('Sin copias'));return}
  box(t('Restaurar copia'),select(list.map((x,i)=>[i,x.day+' · '+x.data.name]),0,''),()=>addGroup(clone(list[$('overlay').querySelector('select').value].data)))}
@@ -172,7 +207,7 @@ function receive(kind,data,sha){busy=false;closeBox();try{
  if(kind==='push'){rev=sha;dirty=false;persist();render();toast(t('Sincronizado'));return}if(kind==='connected'){rev='';persist()}
  render();toast(kind==='connected'?'GitHub · '+data:t('Hecho'))
  }catch(e){toast(t('Error'))}}
-try{let raw=Iria.load();if(raw){let x=JSON.parse(raw);db=validate(x.db);rev=x.rev||'';dirty=x.dirty!==false;term=db.tab<3?db.tab:0}else{init();persist()}render()}catch(e){$('app').textContent='Error · Iria';}
+try{let raw=Iria.load();if(raw){let x=JSON.parse(raw);db=validate(x.db);rev=x.rev||'';dirty=x.dirty!==false;term=db.tab<3?db.tab:0}else{init();persist()}render();updateAlarms();if(typeof Iria.takeDay==='function')openReminder()}catch(e){$('app').textContent='Error · Iria';}
 
 
 function updateNotice(state){

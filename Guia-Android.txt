@@ -1,4 +1,4 @@
-CUADERNO DE NOTAS DE IRIA · ANDROID 1.4
+CUADERNO DE NOTAS DE IRIA · ANDROID 1.5
 
 Primer uso
 Instala el APK en un móvil Android 8 o posterior con WebView actualizado. Al abrirlo verás la interfaz en gallego. La rueda superior permite elegir el idioma y el tema. El cuaderno funciona sin cuenta. Para enviar una captura de un problema, usa Ajustes → Permitir capturas durante 1 minuto. La protección vuelve al salir de la aplicación o cuando termina el minuto. Evita mostrar datos del alumnado. Antes de usar datos reales comprueba con el centro que puedes almacenarlos en un servicio externo.
@@ -20,6 +20,10 @@ La copia local usa Android Keystore y se abre desde el móvil desbloqueado. Ante
 Windows Protegida 1.46
 En Windows elige Exportar cuaderno y pasa el archivo .curuxa al móvil. Desde Archivo → Copias del cuaderno, pulsa Importar cuaderno. Introduce la contraseña de la copia protegida. Para crear una nueva copia cifrada necesitas una contraseña de al menos 12 caracteres. Haz el recorrido inverso para volver a Windows. Windows Protegida 1.46 no tiene cliente GitHub integrado. Las copias individuales usan .moucho. Los PDF y las plantillas .iria no están cifrados.
 En Notas toca el nombre para editar o eliminar alumnos y la cabecera para configurar, mover o eliminar actividades. El lápiz permite escribir observaciones. En Calendario toca un día para editar la anotación común. La pestaña Final requiere las tres evaluaciones. Archivo permite imprimir como PDF.
+
+Recordatorios del calendario
+Toca un día, escribe la anotación, marca Notificar y elige una hora futura. Pulsa Guardar y concede el permiso de notificaciones si Android lo solicita. Si ves Permitir alarmas exactas, puedes conceder ese permiso para evitar retrasos. Cada día admite un aviso. Se usa la hora local del dispositivo. Para cambiar el aviso, vuelve a editar la nota. Para cancelarlo, desmarca Notificar y guarda, o elimina la anotación.
+La notificación oculta el contenido de la nota. Tócala para leerla. Las horas se incluyen en el cuaderno cifrado de Android. Windows 1.46 conserva el texto pero no las horas al volver a exportar. Si sincronizas en otro móvil, revisa sus permisos de notificaciones.
 
 Pruebas
 Prueba primero con datos ficticios. El flujo de GitHub se verificó con respuestas simuladas, sin crear un repositorio real.

@@ -6,7 +6,7 @@ Cuaderno docente para Android y Windows con tres evaluaciones, actividades ponde
 
 | Plataforma | Versión | Descarga |
 | --- | --- | --- |
-| Android 8 o posterior | 1.4 | [Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Iria.apk) |
+| Android 8 o posterior | 1.5 | [Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Iria.apk) |
 | Windows · Estándar | 1.46 | [Estandar.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Estandar.exe) |
 | Windows · Protegida | 1.46 | [Protegida.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Protegida.exe) |
 
@@ -16,6 +16,10 @@ Instala primero la versión correspondiente a tu dispositivo y edición. Las ver
 
 - **Android** busca nuevas versiones al abrir la aplicación. También puedes pulsar **Archivo → Iria · Android → Buscar actualizaciones**. Comprueba el paquete, la versión y la firma antes de abrir el instalador del sistema. Android puede solicitar permiso para instalar aplicaciones desde esta fuente.
 - **Windows** consulta al iniciar la versión de su edición. Si aceptas, comprueba la firma del manifiesto y el hash del ejecutable. Cierra y vuelve a abrir la aplicación para aplicar la actualización. Utiliza una carpeta con permisos de escritura.
+
+## Recordatorios en Android
+
+En Calendario, toca un día, escribe la anotación y marca **Notificar** para elegir la hora. Al guardar se programa un aviso local. Al tocar la notificación se abre la nota.
 
 ## Datos
 

@@ -64,7 +64,40 @@ public class Main extends Activity {
  if(w!=null)w.removeCallbacks(protect);
  protect.run();super.onPause();
  }
+
+ protected void onNewIntent(Intent i){
+  super.onNewIntent(i);setIntent(i);w.evaluateJavascript("openReminder()",null);
+ }
+ void reminderMsg(String name){runOnUiThread(()->{if(!isDestroyed())w.evaluateJavascript("toast(t("+JSONObject.quote(name)+"))",null);});}
+ public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
+  super.onRequestPermissionsResult(code,permissions,results);
+  if(code==56&&!Reminder.enabled(this))reminderMsg("Notificaciones desactivadas");
+ }
  class Bridge{
+ @JavascriptInterface public String takeDay(){
+  Intent i=getIntent();if(!Reminder.FIRE.equals(i.getAction()))return "";
+  String date=i.getStringExtra("date");i.removeExtra("date");return date==null?"":date;
+ }
+ @JavascriptInterface public boolean precise(){return Reminder.exact(Main.this);}
+ @JavascriptInterface public boolean notifications(){return Reminder.enabled(Main.this);}
+ @JavascriptInterface public void alarmSettings(boolean exact){
+  runOnUiThread(()->{try{
+   Intent settings=exact?new Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM",android.net.Uri.parse("package:"+getPackageName())):
+    new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName());
+   startActivity(settings);
+  }catch(Exception e){reminderMsg("Error");}});
+ }
+ @JavascriptInterface public void permission(){
+  runOnUiThread(()->{
+   if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
+    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},56);
+   else if(!Reminder.enabled(Main.this))reminderMsg("Notificaciones desactivadas");
+  });
+ }
+ @JavascriptInterface public void reschedule(){
+  try{Reminder.schedule(Main.this,0);}catch(Exception e){reminderMsg("No se pudo programar el aviso");}
+ }
+
  @JavascriptInterface public void captureOnce(){runOnUiThread(()->{
  if(!hasWindowFocus()||isFinishing()||isDestroyed())return;
  w.removeCallbacks(protect);
