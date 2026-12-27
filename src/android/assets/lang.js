@@ -61,11 +61,9 @@ Guardar plantilla|Gardar modelo|Gorde txantiloia|Desa la plantilla
 Cargar plantilla|Cargar modelo|Kargatu txantiloia|Carrega la plantilla
 ¿Continuar?|Continuar?|Jarraitu?|Vols continuar?
 Continuar|Continuar|Jarraitu|Continua
-Copia sin cifrar|Copia sen cifrar|Zifratu gabeko kopia|Còpia sense xifrar
 Procesando…|Procesando…|Prozesatzen…|S’està processant…
-Token para Iria-Data con permiso de lectura y escritura de contenido.|Token para Iria-Data con permiso de lectura e escritura de contido.|Iria-Data biltegiko edukia irakurri eta idazteko baimena duen tokena.|Testimoni per a Iria-Data amb permís de lectura i escriptura de contingut.
+Token para Cuaderno-Data con permiso de lectura y escritura de contenido.|Token para Cuaderno-Data con permiso de lectura e escritura de contido.|Cuaderno-Data biltegiko edukia irakurri eta idazteko baimena duen tokena.|Testimoni per a Cuaderno-Data amb permís de lectura i escriptura de contingut.
 Generar token|Xerar token|Sortu tokena|Genera un testimoni
-Deja la contraseña vacía para la edición estándar.|Deixa o contrasinal en branco para a edición estándar.|Utzi pasahitza hutsik edizio estandarrerako.|Deixa la contrasenya en blanc per a l’edició estàndard.
 Usa la misma contraseña en todos los dispositivos.|Usa o mesmo contrasinal en todos os dispositivos.|Erabili pasahitz bera gailu guztietan.|Fes servir la mateixa contrasenya a tots els dispositius.
 Contraseña|Contrasinal|Pasahitza|Contrasenya
 Repite la contraseña|Repite o contrasinal|Idatzi berriro pasahitza|Repeteix la contrasenya
@@ -83,7 +81,7 @@ Hecho|Feito|Eginda|Fet
 Error|Erro|Errorea|Error
 Total|Total|Guztira|Total`.split('\n')){let [k,...a]=row.split('|');words[k]=a}
 
-words['Crear Iria-Data']=['Crear Iria-Data','Sortu Iria-Data','Crea Iria-Data'];
+words['Crear Cuaderno-Data']=['Crear Cuaderno-Data','Sortu Cuaderno-Data','Crea Cuaderno-Data'];
 words['Usa un token temporal con Repository creation (write). No se guardará.']=['Usa un token temporal con Repository creation (write). Non se gardará.','Erabili aldi baterako tokena Repository creation (write) baimenarekin. Ez da gordeko.','Fes servir un testimoni temporal amb Repository creation (write). No es desarà.'];
 
 Object.assign(words,{
@@ -114,4 +112,8 @@ Object.assign(words,{
 'Sincronizado':['Sincronizado','Sinkronizatuta','Sincronitzat'],
 'Sustituir la copia de GitHub':['Substituír a copia de GitHub','Ordeztu GitHubeko kopia','Substitueix la còpia de GitHub'],
 'No se encuentra la copia remota':['Non se atopa a copia remota','Ez da urruneko kopia aurkitu','No es troba la còpia remota']
+})
+Object.assign(words,{
+'Usa al menos 12 caracteres.':['Usa polo menos 12 caracteres.','Erabili gutxienez 12 karaktere.','Fes servir almenys 12 caràcters.'],
+'Introduce la contraseña de la copia.':['Introduce o contrasinal da copia.','Idatzi kopiaren pasahitza.','Introdueix la contrasenya de la còpia.']
 })

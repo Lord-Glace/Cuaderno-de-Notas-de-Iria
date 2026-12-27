@@ -25,11 +25,8 @@ final class Format {
  byte[] b=cipher(Cipher.ENCRYPT_MODE,h,pass).doFinal(data);
  return join(h,cut(b,b.length-16,b.length),cut(b,0,b.length-16));
  }
- static byte[] plain(byte[] data)throws Exception{return join("CURUXA01".getBytes(UTF_8),MessageDigest.getInstance("SHA-256").digest(data),data);}
- static byte[] open(byte[] data,String pass,boolean cloud)throws Exception{
- String magic=new String(data,0,8,UTF_8);
- if(magic.equals("MOUCHO01"))return cipher(Cipher.DECRYPT_MODE,data,pass).doFinal(join(cut(data,52,data.length),cut(data,36,52)));
- if(!cloud&&magic.equals("CURUXA01")&&MessageDigest.isEqual(data,plain(cut(data,40,data.length))))return cut(data,40,data.length);
- throw new GeneralSecurityException();
+ static byte[] open(byte[] data,String pass)throws Exception{
+ if(data.length<=52||!"MOUCHO01".equals(new String(data,0,8,UTF_8)))throw new GeneralSecurityException();
+ return cipher(Cipher.DECRYPT_MODE,data,pass).doFinal(join(cut(data,52,data.length),cut(data,36,52)));
  }
 }

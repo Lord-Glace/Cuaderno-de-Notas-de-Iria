@@ -84,7 +84,7 @@ public class Main extends Activity {
  @JavascriptInterface public String load(){try{return secret("book",null);}catch(Exception e){return "!";}}
  @JavascriptInterface public boolean save(String value){try{secret("book",value);return true;}catch(Exception e){return false;}}
  @JavascriptInterface public void github(int page){
- String[] pages={"https://github.com/signup","https://github.com/settings/personal-access-tokens/new?name=Iria-Android&contents=write","https://github.com/new?name=Iria-Data&visibility=private","https://github.com/settings/personal-access-tokens/new?name=Iria-Inicio&expires_in=1"};
+ String[] pages={"https://github.com/signup","https://github.com/settings/personal-access-tokens/new?name=Iria-Android&contents=write","https://github.com/new?name=Cuaderno-Data&visibility=private","https://github.com/settings/personal-access-tokens/new?name=Iria-Inicio&expires_in=1"};
  if(page>=0&&page<pages.length)runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(pages[page])));}catch(Exception e){error(e);}});
  }
  @JavascriptInterface public String login(){return getSharedPreferences("account",0).getString("login","");}
@@ -93,9 +93,10 @@ public class Main extends Activity {
  @JavascriptInterface public void forget(){try{secret("syncKey","");secret("token","");getSharedPreferences("account",0).edit().clear().commit();result("done","","");}catch(Exception e){error(e);}}
  @JavascriptInterface public void print(){runOnUiThread(()->((PrintManager)getSystemService(PRINT_SERVICE)).print("Iria",w.createPrintDocumentAdapter("Iria"),null));}
  @JavascriptInterface public void file(String op,String body,String pw){runOnUiThread(()->{
- boolean read=op.startsWith("read");task=op;pending=body;pass=pw;
+ boolean read=op.startsWith("read");
+ if(!op.equals("template")&&!op.equals("readTemplate")&&(pw.isEmpty()||(!read&&pw.length()<12))){result("error","key","");return;}task=op;pending=body;pass=pw;
  Intent i=new Intent(read?Intent.ACTION_OPEN_DOCUMENT:Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(read?"*/*":"application/octet-stream");
- if(!read)i.putExtra(Intent.EXTRA_TITLE,"Iria"+(op.equals("template")?".iria":op.equals("group")?(pw.isEmpty()?".json":".moucho"):".curuxa"));
+ if(!read)i.putExtra(Intent.EXTRA_TITLE,"Iria"+(op.equals("template")?".iria":op.equals("group")?".moucho":".curuxa"));
  try{startActivityForResult(i,42);}catch(Exception e){error(e);}
  });}
  @JavascriptInterface public void sync(String op,String token,String pw,String body,String base){
@@ -105,14 +106,14 @@ public class Main extends Activity {
  JSONObject user=Cloud.github(Cloud.ROOT+"user",t);
  String login=user.getString("login");
  if(!login.matches("[a-zA-Z0-9-]+"))throw new IOException();
- String name=login+"/Iria-Data";
+ String name=login+"/Cuaderno-Data";
  JSONObject repo;
  try{repo=Cloud.github(Cloud.ROOT+"repos/"+name,t);}
  catch(Cloud.HttpError e){
  if(e.status!=404)throw e;
  if(op.equals("connect")){result("missing",login,"");return;}
  if(!op.equals("create")||(!base.isEmpty()&&!login.equals(base)))throw e;
- JSONObject init=new JSONObject().put("name","Iria-Data").put("private",true).put("auto_init",true);
+ JSONObject init=new JSONObject().put("name","Cuaderno-Data").put("private",true).put("auto_init",true);
  repo=new JSONObject(Cloud.text(Cloud.request(Cloud.ROOT+"user/repos",t,init.toString(),false)));
  }
  if(!repo.getBoolean("private")||repo.getBoolean("fork")||!repo.getString("full_name").equalsIgnoreCase(name)||repo.getJSONObject("owner").getLong("id")!=user.getLong("id")){result("error","private","");return;}
@@ -133,7 +134,7 @@ public class Main extends Activity {
  if(meta==null&&!known.isEmpty()){result("error","missingRemote","");return;}
  if(meta!=null){
  byte[] raw="base64".equals(meta.optString("encoding"))?Base64.getMimeDecoder().decode(meta.getString("content")):Cloud.request(api+"/git/blobs/"+sha,t,null,true);
- String remote=Cloud.text(Format.open(raw,password,true));
+ String remote=Cloud.text(Format.open(raw,password));
  if(op.equals("remember"))secret("syncKey",password);
  if(remote.equals(body)||(!dirty&&known.equals(sha))){result("push","",sha);return;}
  if(!known.equals(sha)){result(dirty?"conflict":"download",remote,sha);return;}
@@ -156,13 +157,13 @@ public class Main extends Activity {
  worker.execute(()->{try{
  if(op.startsWith("read")){
  byte[] raw=Cloud.read(getContentResolver().openInputStream(i.getData()));
- if(op.equals("read"))raw=Format.open(raw,pw,false);
- if(op.equals("readGroup")&&raw.length>=8&&new String(raw,0,8,UTF_8).equals("MOUCHO01"))raw=Format.open(raw,pw,true);
+ if(op.equals("read")||op.equals("readGroup"))raw=Format.open(raw,pw);
+ else if(!op.equals("readTemplate"))throw new IOException();
  result(op,Cloud.text(raw),"");
  }else{
  byte[] bytes=data.getBytes(UTF_8);
- if(op.equals("group")&&!pw.isEmpty())bytes=Format.encrypt(bytes,pw);
- if(op.equals("book"))bytes=pw.isEmpty()?Format.plain(bytes):Format.encrypt(bytes,pw);
+ if(op.equals("group")||op.equals("book"))bytes=Format.encrypt(bytes,pw);
+ else if(!op.equals("template"))throw new IOException();
  try(OutputStream stream=getContentResolver().openOutputStream(i.getData(),"wt")){stream.write(bytes);}
  result("done","","");
  }

@@ -6,7 +6,7 @@ Cuaderno docente para Android y Windows con tres evaluaciones, actividades ponde
 
 | Plataforma | Versión | Descarga |
 | --- | --- | --- |
-| Android 8 o posterior | 1.3 | [Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Iria.apk) |
+| Android 8 o posterior | 1.4 | [Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Iria.apk) |
 | Windows · Estándar | 1.46 | [Estandar.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Estandar.exe) |
 | Windows · Protegida | 1.46 | [Protegida.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Protegida.exe) |
 
@@ -21,7 +21,7 @@ Instala primero la versión correspondiente a tu dispositivo y edición. Las ver
 
 La consulta de actualizaciones funciona sin iniciar sesión. Este repositorio distribuye el programa. Nunca publiques aquí cuadernos, copias, credenciales ni datos del alumnado.
 
-En Android, **Archivo → Sincronizar todo** incluye todos los grupos, evaluaciones, observaciones y calendario. La sincronización opcional de Android usa un repositorio privado independiente en la cuenta de cada usuario. Para transferir datos entre Android y Windows utiliza **Exportar cuaderno** e **Importar cuaderno**.
+En Android, **Archivo → Sincronizar todo** incluye todos los grupos, evaluaciones, observaciones y calendario. La sincronización opcional de Android usa el repositorio privado **Cuaderno-Data** en la cuenta de cada usuario. Android solo admite cuadernos y grupos cifrados. Para transferir datos entre Android y Windows Protegida utiliza **Exportar cuaderno** e **Importar cuaderno**.
 
 [Guía de Android](Guia-Android.txt)
 
