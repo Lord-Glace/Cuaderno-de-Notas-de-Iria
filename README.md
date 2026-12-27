@@ -24,3 +24,10 @@ La consulta de actualizaciones funciona sin iniciar sesión. Este repositorio di
 La sincronización opcional de Android usa un repositorio privado independiente en la cuenta de cada usuario. Para transferir datos entre Android y Windows utiliza **Exportar cuaderno** e **Importar cuaderno**.
 
 [Guía de Android](Guia-Android.txt)
+
+## Código fuente
+
+- [Android](src/android) usa Java 17 para compilar con Android SDK 35. En Windows, configura JAVA_HOME y ANDROID_HOME y ejecuta build.ps1 desde PowerShell 7. El script genera una clave de desarrollo propia en signing. Las compilaciones con esa clave no pueden sustituir a la aplicación oficial.
+- [Windows](src/windows) usa .NET Framework y Windows Forms. Ejecuta build.ps1 en PowerShell para compilar las dos ediciones. El repositorio contiene la clave pública de verificación. Si distribuyes una variante, configura tu propio canal y tus propias claves.
+
+No subas los directorios de firma, las credenciales de GitHub ni datos de alumnos. Para comunicar un fallo utiliza ejemplos ficticios.

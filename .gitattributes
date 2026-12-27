@@ -1,0 +1,5 @@
+*.exe binary
+*.apk binary
+*.release binary
+*.png binary
+*.ico binary
