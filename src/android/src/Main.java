@@ -15,8 +15,25 @@ public class Main extends Activity {
  protected void onCreate(Bundle b){
  super.onCreate(b);
  getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
- w=new WebView(this);setContentView(w);
- if(Build.VERSION.SDK_INT>=35)w.setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.ime()|WindowInsets.Type.displayCutout());v.setPadding(a.left,a.top,a.right,a.bottom);return i;});
+ // Resize the native container. WebView padding does not constrain fixed HTML elements.
+ android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
+ frame.setBackgroundColor(0xff101c29);
+ w=new WebView(this);
+ frame.addView(w,new android.widget.FrameLayout.LayoutParams(-1,-1));
+ if(Build.VERSION.SDK_INT>=30){
+ getWindow().setDecorFitsSystemWindows(false);
+ getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+ getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+ frame.setOnApplyWindowInsetsListener((v,i)->{
+ android.graphics.Insets bars=i.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
+ android.graphics.Insets keyboard=i.getInsets(WindowInsets.Type.ime());
+ v.setPadding(Math.max(bars.left,keyboard.left),Math.max(bars.top,keyboard.top),
+              Math.max(bars.right,keyboard.right),Math.max(bars.bottom,keyboard.bottom));
+ return WindowInsets.CONSUMED;
+ });
+ }
+ setContentView(frame);
+ frame.requestApplyInsets();
  WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setBlockNetworkLoads(true);s.setSaveFormData(false);
  w.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
  w.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}});
@@ -42,7 +59,19 @@ public class Main extends Activity {
  }catch(Exception e){returnInstall=false;info("error");}
  }
  protected void onResume(){super.onResume();if(returnInstall){returnInstall=false;if(getPackageManager().canRequestPackageInstalls())install();}}
+ final Runnable protect=()->getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+ protected void onPause(){
+ if(w!=null)w.removeCallbacks(protect);
+ protect.run();super.onPause();
+ }
  class Bridge{
+ @JavascriptInterface public void captureOnce(){runOnUiThread(()->{
+ if(!hasWindowFocus()||isFinishing()||isDestroyed())return;
+ w.removeCallbacks(protect);
+ getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+ w.postDelayed(protect,60000);
+ });}
+
  @JavascriptInterface public void updates(boolean manual){
  worker.execute(()->{try{
  boolean available=Update.check(Main.this);

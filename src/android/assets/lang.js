@@ -94,3 +94,9 @@ Object.assign(words,{
 'Android pedirá permiso para instalar la nueva versión.':['Android pedirache permiso para instalar a nova versión.','Androidek baimena eskatuko dizu bertsio berria instalatzeko.','Android et demanarà permís per instal·lar la nova versió.'],
 'Actualizar':['Actualizar','Eguneratu','Actualitza']
 })
+
+Object.assign(words,{
+'Permitir capturas durante 1 minuto':['Permitir capturas durante 1 minuto','Baimendu pantaila-argazkiak minutu batez','Permet captures durant 1 minut'],
+'Evita mostrar datos del alumnado.':['Evita amosar datos do alumnado.','Ez erakutsi ikasleen daturik.','Evita mostrar dades de l’alumnat.'],
+'Capturas activadas durante 1 minuto':['Capturas activadas durante 1 minuto','Pantaila-argazkiak gaituta minutu batez','Captures activades durant 1 minut']
+})

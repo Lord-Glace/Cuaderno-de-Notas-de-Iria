@@ -1,7 +1,7 @@
-CUADERNO DE NOTAS DE IRIA · ANDROID 1.1
+CUADERNO DE NOTAS DE IRIA · ANDROID 1.2
 
 Primer uso
-Instala el APK en un móvil Android 8 o posterior con WebView actualizado. Al abrirlo verás la interfaz en gallego. La rueda superior permite elegir el idioma y el tema. El cuaderno funciona sin cuenta. Antes de usar datos reales comprueba con el centro que puedes almacenarlos en un servicio externo.
+Instala el APK en un móvil Android 8 o posterior con WebView actualizado. Al abrirlo verás la interfaz en gallego. La rueda superior permite elegir el idioma y el tema. El cuaderno funciona sin cuenta. Para enviar una captura de un problema, usa Ajustes → Permitir capturas durante 1 minuto. La protección vuelve al salir de la aplicación o cuando termina el minuto. Evita mostrar datos del alumnado. Antes de usar datos reales comprueba con el centro que puedes almacenarlos en un servicio externo.
 
 Para empezar con una cuenta nueva
 1. En Ficheiros (Archivo), pulsa Crear cuenta de GitHub y completa el registro en el navegador. Si ya tienes cuenta, omite este paso.

@@ -6,7 +6,7 @@ Cuaderno docente para Android y Windows con tres evaluaciones, actividades ponde
 
 | Plataforma | Versión | Descarga |
 | --- | --- | --- |
-| Android 8 o posterior | 1.1 | [Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Iria.apk) |
+| Android 8 o posterior | 1.2 | [Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Iria.apk) |
 | Windows · Estándar | 1.46 | [Estandar.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Estandar.exe) |
 | Windows · Protegida | 1.46 | [Protegida.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Protegida.exe) |
 
