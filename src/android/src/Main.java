@@ -88,8 +88,9 @@ public class Main extends Activity {
  if(page>=0&&page<pages.length)runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(pages[page])));}catch(Exception e){error(e);}});
  }
  @JavascriptInterface public String login(){return getSharedPreferences("account",0).getString("login","");}
+ @JavascriptInterface public boolean remembered(){try{return !secret("syncKey",null).isEmpty();}catch(Exception e){return false;}}
  @JavascriptInterface public boolean connected(){try{return !secret("token",null).isEmpty();}catch(Exception e){return false;}}
- @JavascriptInterface public void forget(){try{secret("token","");getSharedPreferences("account",0).edit().clear().commit();result("done","","");}catch(Exception e){error(e);}}
+ @JavascriptInterface public void forget(){try{secret("syncKey","");secret("token","");getSharedPreferences("account",0).edit().clear().commit();result("done","","");}catch(Exception e){error(e);}}
  @JavascriptInterface public void print(){runOnUiThread(()->((PrintManager)getSystemService(PRINT_SERVICE)).print("Iria",w.createPrintDocumentAdapter("Iria"),null));}
  @JavascriptInterface public void file(String op,String body,String pw){runOnUiThread(()->{
  boolean read=op.startsWith("read");task=op;pending=body;pass=pw;
@@ -118,24 +119,31 @@ public class Main extends Activity {
  String api=Cloud.ROOT+"repositories/"+repo.getLong("id");
  String file=api+"/contents/cuaderno.curuxa";
  if(op.equals("create")){result("created",login,"");return;}
- if(op.equals("connect")){secret("token",t);getSharedPreferences("account",0).edit().putString("login",login).commit();result("connected",login,"");return;}
+ if(op.equals("connect")){secret("syncKey","");secret("token",t);getSharedPreferences("account",0).edit().putString("login",login).commit();result("connected",login,"");return;}
  if(!login.equals(getSharedPreferences("account",0).getString("login","")))throw new IOException();
  JSONObject meta=null;
  try{meta=Cloud.github(file,t);}catch(Cloud.HttpError e){if(e.status!=404)throw e;}
  String sha=meta==null?"":meta.getString("sha");
  if(!sha.isEmpty()&&!sha.matches("[0-9a-f]{40,64}"))throw new IOException();
- if(op.equals("pull")){
- if(meta==null){result("error","empty","");return;}
+ if(!op.equals("sync")&&!op.equals("remember"))throw new IOException();
+ String password=pw.isEmpty()?secret("syncKey",null):pw;
+ if(password.length()<12)throw new java.security.GeneralSecurityException();
+ boolean dirty=base.startsWith("+");
+ String known=base.substring(1);
+ if(meta==null&&!known.isEmpty()){result("error","missingRemote","");return;}
+ if(meta!=null){
  byte[] raw="base64".equals(meta.optString("encoding"))?Base64.getMimeDecoder().decode(meta.getString("content")):Cloud.request(api+"/git/blobs/"+sha,t,null,true);
- result("read",Cloud.text(Format.open(raw,pw,true)),sha);return;
+ String remote=Cloud.text(Format.open(raw,password,true));
+ if(op.equals("remember"))secret("syncKey",password);
+ if(remote.equals(body)||(!dirty&&known.equals(sha))){result("push","",sha);return;}
+ if(!known.equals(sha)){result(dirty?"conflict":"download",remote,sha);return;}
  }
- if(!op.equals("push"))throw new IOException();
- if(!base.equals(sha)){result("error","conflict","");return;}
- byte[] bytes=Format.encrypt(body.getBytes(UTF_8),pw);
+ byte[] bytes=Format.encrypt(body.getBytes(UTF_8),password);
  if(bytes.length>20000000)throw new IOException();
  JSONObject change=new JSONObject().put("message","Iria").put("content",Base64.getEncoder().encodeToString(bytes));
  if(meta!=null)change.put("sha",sha);
  JSONObject out=new JSONObject(Cloud.text(Cloud.request(file,t,change.toString(),false)));
+ if(op.equals("remember"))secret("syncKey",password);
  result("push","",out.getJSONObject("content").getString("sha"));
  }catch(Exception e){error(e);}});
  }

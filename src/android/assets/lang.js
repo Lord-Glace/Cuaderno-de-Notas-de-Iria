@@ -100,3 +100,18 @@ Object.assign(words,{
 'Evita mostrar datos del alumnado.':['Evita amosar datos do alumnado.','Ez erakutsi ikasleen daturik.','Evita mostrar dades de l’alumnat.'],
 'Capturas activadas durante 1 minuto':['Capturas activadas durante 1 minuto','Pantaila-argazkiak gaituta minutu batez','Captures activades durant 1 minut']
 })
+Object.assign(words,{
+'Sincronizar todo':['Sincronizar todo','Sinkronizatu dena','Sincronitza-ho tot'],
+'Todos los grupos, evaluaciones y calendario':['Todos os grupos, as avaliacións e o calendario','Talde guztiak, ebaluazioak eta egutegia','Tots els grups, les avaluacions i el calendari'],
+'Cambios pendientes':['Cambios pendentes','Aldaketak zain','Canvis pendents'],
+'Copia cifrada':['Copia cifrada','Kopia zifratua','Còpia xifrada'],
+'Copias del cuaderno':['Copias do caderno','Koadernoaren kopiak','Còpies del quadern'],
+'Recordar en este móvil':['Lembrar neste móbil','Gogoratu mugikor honetan','Recorda-la en aquest mòbil'],
+'Cambios en ambos dispositivos':['Cambios nos dous dispositivos','Aldaketak bi gailuetan','Canvis als dos dispositius'],
+'Elige qué cuaderno completo conservar. No se mezclarán las notas.':['Escolle que caderno completo conservar. Non se mesturarán as notas.','Aukeratu zein koaderno oso gorde. Notak ez dira nahastuko.','Tria quin quadern sencer vols conservar. Les notes no es barrejaran.'],
+'Seleccionar':['Seleccionar','Hautatu','Selecciona'],
+'Este móvil':['Este móbil','Mugikor hau','Aquest mòbil'],
+'Sincronizado':['Sincronizado','Sinkronizatuta','Sincronitzat'],
+'Sustituir la copia de GitHub':['Substituír a copia de GitHub','Ordeztu GitHubeko kopia','Substitueix la còpia de GitHub'],
+'No se encuentra la copia remota':['Non se atopa a copia remota','Ez da urruneko kopia aurkitu','No es troba la còpia remota']
+})

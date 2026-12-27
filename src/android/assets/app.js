@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clone=x=>JSON.parse(JSON.stringify(x)),str=JSON.stringify;
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join(''),num=v=>Number(String(v).trim().replace(',','.')),fmt=x=>x==null?'—':Number(x.toFixed(2)).toString().replace('.',','),pad=n=>('0'+n).slice(-2),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-let db,rev='',past=[],future=[],page=0,term=0,month=new Date(),busy=false,timer,submit;
+let db,dirty=false,rev='',past=[],future=[],page=0,term=0,month=new Date(),busy=false,timer,submit;
 month.setDate(1);
 function t(k){return (words[k]||[])[['gl','eu','ca'].indexOf(db.locale)]||k}
 function book(){return {title:'',cols:[t('Examen'),t('Trabajo'),t('Tareas')],weights:['50','30','20'],included:[false,false,false],directTen:false,rows:[],notes:[]}}
@@ -24,10 +24,10 @@ function validate(d){
  }return d
 }
 function toast(v){$('toast').textContent=v;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3600)}
-function persist(){if(!Iria.save(str({db,rev}))){alert(t('Error al guardar'));throw Error()}}
+function persist(){if(!Iria.save(str({db,rev,dirty}))){alert(t('Error al guardar'));throw Error()}}
 function state(){return {d:str(db),term,page,m:+month}}
-function change(fn,refresh=true){let old=state();try{fn();persist()}catch(e){db=JSON.parse(old.d);render();throw e}past.push(old);if(past.length>10)past.shift();future=[];if(refresh)render()}
-function travel(next){let from=next?future:past;if(!from.length)return;let x=from.pop();(next?past:future).push(state());db=JSON.parse(x.d);month=new Date(x.m);page=x.page;term=x.term;persist();render()}
+function change(fn,refresh=true){let old=state();try{fn();dirty=true;persist()}catch(e){db=JSON.parse(old.d);render();throw e}past.push(old);if(past.length>10)past.shift();future=[];if(refresh)render()}
+function travel(next){let from=next?future:past;if(!from.length)return;let x=from.pop();(next?past:future).push(state());db=JSON.parse(x.d);month=new Date(x.m);page=x.page;term=x.term;dirty=true;persist();render()}
 function backup(){let day=iso(new Date()),id=db.selected;db.items=db.items.filter(x=>x.id!==id||x.day!==day);db.items.push({id,day,data:clone(G())});let arr=db.items.filter(x=>x.id===id&&x.day).sort((a,b)=>b.day.localeCompare(a.day));db.items=db.items.filter(x=>!arr.slice(15).includes(x))}
 function mark(){backup()}
 function btn(text,js,c=''){return '<button class="'+c+'" onclick="'+js+'">'+text+'</button>'}
@@ -46,7 +46,7 @@ function render(){
  $('app').innerHTML='<header><img src="buho.png"><b>'+t('Cuaderno de Iria')+'</b><button onclick="travel(false)" '+(past.length?'':'disabled')+'>↶</button><button onclick="travel(true)" '+(future.length?'':'disabled')+'>↷</button>'+btn('⚙','settings()')+'</header><main id="main"></main><nav>'+names.map((k,i)=>btn('<strong>'+icons[i]+'</strong>'+t(k),'go('+i+')',i===page?'active':'')).join('')+'</nav>';
  $('main').innerHTML=(page<2?'<div class="row">'+select(active().map(x=>[x.id,x.data.name]),db.selected,'db.selected=this.value;persist();render()')+btn('···','editGroup(false)','fit')+btn('＋ '+t('Grupo'),'editGroup(true)','fit')+'</div>':'')+[grades,finalView,calendar,files][page]();
 }
-function editGroup(create){box(t(create?'Nuevo grupo':'Grupo'),field('Nombre','name',create?'':G().name)+(create?'':btn(t('Eliminar grupo'),'deleteGroup()','danger')),()=>{
+function editGroup(create){box(t(create?'Nuevo grupo':'Grupo'),field('Nombre','name',create?'':G().name)+(create?'':groupTools()+btn(t('Eliminar grupo'),'deleteGroup()','danger')),()=>{
  let name=$('name').value.trim();if(!name||active().some(x=>(create||x.id!==db.selected)&&x.data.name===name)){toast(t('Revisar'));return false}
  change(()=>{if(create){let g=group(name);addRow(g,'');db.selected=uid();db.items.push({id:db.selected,day:'',data:g})}else G().name=name})
 })}
@@ -81,12 +81,45 @@ function calendar(){
  for(let i=1;i<=days;i++){let d=new Date(month.getFullYear(),month.getMonth(),i),v=db.calendar[iso(d)],act='day('+i+')';grid+=btn(i,act,(v?'marked flag ':'')+(iso(d)===iso(new Date())?'today':''));if(v)events+=btn('<b>'+i+'</b><span>'+esc(v)+'</span>',act,'entry')}
  return '<div class="row">'+btn('←','shiftMonth(-1)','fit')+'<h1 style="text-align:center">'+month.toLocaleDateString(db.locale,{month:'long',year:'numeric'})+'</h1>'+btn('→','shiftMonth(1)','fit')+'</div><div class="grid">'+grid+'</div>'+btn(t('Hoy'),'shiftMonth(0)')+events
 }
-function settings(){box(t('Ajustes'),'<label>'+t('Idioma')+'</label>'+select([['gl','Galego'],['eu','Euskara'],['ca','Català'],['es','Español']],db.locale,'')+'<label>'+t('Tema')+'</label>'+select(['claro','oscuro','negro'].map((x,i)=>[x,t(['Claro','Oscuro','Negro'][i])]),db.theme,'')+'<p class="sub">'+t('Evita mostrar datos del alumnado.')+'</p>'+btn(t('Permitir capturas durante 1 minuto'),'capture()'),()=>{let a=$('overlay').querySelectorAll('select');db.locale=a[0].value;db.theme=a[1].value;persist();render()})}
-function files(){let linked=Iria.connected();return '<h2>'+t('Archivo')+'</h2><section><h1>GitHub · '+esc(Iria.login())+(linked?'/':'')+'Iria-Data</h1><p class="sub">'+t(linked?'Conectado · copia cifrada':'Repositorio privado · solo para Iria')+'</p>'+(linked?btn('↑ '+t('Subir cuaderno'),"ask('push')",'primary')+btn('↓ '+t('Descargar cuaderno'),"ask('pull')")+btn(t('Desconectar'),'Iria.forget()'):btn(t("Crear cuenta de GitHub"),"Iria.github(0)")+btn(t("Crear Iria-Data"),"setupRepo()")+btn(t("Conectar"),"ask('connect')","primary"))+'</section><section><h1>'+t('Cuaderno')+'</h1>'+btn(t('Exportar cuaderno'),"ask('book')")+btn(t('Importar cuaderno'),"ask('read')")+btn(t('Recuperar copia anterior'),'restoreAll()')+'</section><section><h1>'+esc(G().name)+' · '+(term+1)+' '+t('Eval.')+'</h1>'+btn(t('Guardar copia')+' · JSON / .moucho',"file('group')")+btn(t('Abrir copia')+' · JSON / .moucho',"file('readGroup')")+btn(t('Restaurar copia'),"restore()")+btn(t('Guardar plantilla'),"file('template')")+btn(t('Cargar plantilla'),"file('readTemplate')")+btn('PDF · '+t('Notas'),"pdf(false)")+btn('PDF · '+t('Nota final'),"pdf(true)")+'</section><section><h1>Iria · Android 1.2</h1>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</section>'}
+function settings(){box(t('Ajustes'),'<label>'+t('Idioma')+'</label>'+select([['gl','Galego'],['eu','Euskara'],['ca','Català'],['es','Español']],db.locale,'')+'<label>'+t('Tema')+'</label>'+select(['claro','oscuro','negro'].map((x,i)=>[x,t(['Claro','Oscuro','Negro'][i])]),db.theme,'')+'<p class="sub">'+t('Evita mostrar datos del alumnado.')+'</p>'+btn(t('Permitir capturas durante 1 minuto'),'capture()'),()=>{let a=$('overlay').querySelectorAll('select');if(db.locale!==a[0].value||db.theme!==a[1].value)dirty=true;db.locale=a[0].value;db.theme=a[1].value;persist();render()})}
+function groupTools(){return '<details><summary>'+t('Archivo')+'</summary><section>'+btn(t('Guardar copia')+' · JSON / .moucho',"file('group')")+btn(t('Abrir copia')+' · JSON / .moucho',"file('readGroup')")+btn(t('Restaurar copia'),"restore()")+btn(t('Guardar plantilla'),"file('template')")+btn(t('Cargar plantilla'),"file('readTemplate')")+btn('PDF · '+t('Notas'),"pdf(false)")+btn('PDF · '+t('Nota final'),"pdf(true)")+ '</section></details>'}
+function files(){
+ let linked=Iria.connected();
+ let account=linked?btn(t('Desconectar'),'Iria.forget()'):btn(t('Crear cuenta de GitHub'),'Iria.github(0)')+btn(t('Crear Iria-Data'),'setupRepo()');
+ return '<h2>'+t('Archivo')+'</h2><section><h1>'+t('Cuaderno')+'</h1><p class="sub">'+t('Todos los grupos, evaluaciones y calendario')+'</p>'+
+ (linked?btn('↻ '+t('Sincronizar todo'),'syncAll()','primary'):btn(t('Conectar')+' · GitHub',"ask('connect')",'primary'))+
+ '<p class="sub">'+(linked?esc(Iria.login())+'/Iria-Data · '+t(dirty?'Cambios pendientes':'Copia cifrada'):t('Repositorio privado · solo para Iria'))+'</p></section>'+
+ '<section><details><summary>'+t('Copias del cuaderno')+'</summary>'+btn(t('Exportar cuaderno'),"ask('book')")+btn(t('Importar cuaderno'),"ask('read')")+btn(t('Recuperar copia anterior'),'restoreAll()')+'</details></section>'+
+ '<section><details><summary>'+t('Ajustes')+' · GitHub</summary>'+account+'</details></section>'+
+ '<section><details><summary>Iria · Android 1.3</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
+}
+function syncAll(){
+ if(Iria.remembered()){runSync('',false);return}
+ box(t('Sincronizar todo'),'<p>'+t('Usa la misma contraseña en todos los dispositivos.')+'</p>'+field('Contraseña','pw','','password')+(!rev?field('Repite la contraseña','pw2','','password'):'')+check('Recordar en este móvil','remember',false),()=>{
+ let pass=$('pw').value;
+ if(pass.length<12||(!rev&&pass!==$('pw2').value)){toast(t('Revisar')+' · 12+');return false}
+ runSync(pass,$('remember').checked);return false
+ },'Continuar')
+}
+function runSync(password,remember,base=rev){
+ closeBox();wait();Iria.sync(remember?'remember':'sync','',password,str(db),(dirty?'+':'-')+base)
+}
+function conflict(remote,sha){
+ box(t('Cambios en ambos dispositivos'),'<p>'+t('Elige qué cuaderno completo conservar. No se mezclarán las notas.')+'</p>'+
+ select([['',t('Seleccionar')],['remote','GitHub'],['local',t('Este móvil')]],'',''),()=>{
+ let choice=$('overlay').querySelector('select').value;if(!choice)return false;
+ if(choice==='remote'){replaceAll(remote,sha,true);toast(t('Sincronizado'));return}
+ if(!confirm(t('Sustituir la copia de GitHub')+'?'))return false;
+ if(!Iria.previous(str(remote))){toast(t('Error al guardar'));return false}
+ if(Iria.remembered())runSync('',false,sha);
+ else box(t('Sincronizar todo'),field('Contraseña','pw','','password'),()=>{runSync($('pw').value,false,sha);return false},'Continuar');
+ return false
+ })
+}
 function warn(){return !G().terms.some(b=>weight(b)>100)||confirm(t('Peso total')+' > 100 %. '+t('¿Continuar?'))}
-function pdf(fin){if(!warn())return;let b=B(),html='';for(let j=0;j<(fin?1:b.cols.length);j+=4){let cols=fin?['1','2','3']:b.cols.slice(j,j+4).map((c,k)=>c+' · '+b.weights[j+k]+' %');html+='<article><h2>'+esc(G().name)+' · '+(fin?t('Nota final'):(term+1)+' '+t('Eval.'))+'</h2><table><thead><tr><th>'+t('Alumno')+'</th>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>'+b.rows.map((r,i)=>{let a=G().terms.map(x=>score(x,i)),v=fin?(a.includes(null)?null:a.reduce((x,y)=>x+y)/3):a[term];return '<tr><td>'+esc(r[0])+'</td>'+(fin?a.map(fmt):r.slice(j+1,j+5)).map(x=>'<td>'+esc(x)+'</td>').join('')+'<td>'+fmt(v)+' '+rank(v)+'</td></tr>'}).join('')+'</tbody></table></article>'}
+function pdf(fin){closeBox();if(!warn())return;let b=B(),html='';for(let j=0;j<(fin?1:b.cols.length);j+=4){let cols=fin?['1','2','3']:b.cols.slice(j,j+4).map((c,k)=>c+' · '+b.weights[j+k]+' %');html+='<article><h2>'+esc(G().name)+' · '+(fin?t('Nota final'):(term+1)+' '+t('Eval.'))+'</h2><table><thead><tr><th>'+t('Alumno')+'</th>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>'+b.rows.map((r,i)=>{let a=G().terms.map(x=>score(x,i)),v=fin?(a.includes(null)?null:a.reduce((x,y)=>x+y)/3):a[term];return '<tr><td>'+esc(r[0])+'</td>'+(fin?a.map(fmt):r.slice(j+1,j+5)).map(x=>'<td>'+esc(x)+'</td>').join('')+'<td>'+fmt(v)+' '+rank(v)+'</td></tr>'}).join('')+'</tbody></table></article>'}
  $('report').innerHTML=html;Iria.print()}
-function file(op){
+function file(op){closeBox();
  if(op==='group'||op==='readGroup'){
  let save=op==='group';if(save&&!warn())return;
  box(t(save?'Guardar copia':'Abrir copia'),'<p>'+t('Deja la contraseña vacía para la edición estándar.')+'</p>'+field('Contraseña','pw','','password')+(save?field('Repite la contraseña','pw2','','password'):''),()=>{
@@ -104,21 +137,21 @@ function setupRepo(){
  let token=$('createToken').value.trim();if(!token)return false;closeBox();wait();Iria.sync('create',token,'','','');return false
  },'Crear privado')
 }
-function ask(op){let connect=op==='connect',write=op==='push'||op==='book';
- box(connect?'GitHub · Iria-Data':t(({read:'Importar cuaderno',book:'Exportar cuaderno',pull:'Descargar cuaderno',push:'Subir cuaderno'})[op]),(connect?'<p>'+t('Token para Iria-Data con permiso de lectura y escritura de contenido.')+'</p>'+btn(t('Generar token'),'Iria.github(1)'):'<p>'+t(op==='read'||op==='book'?'Deja la contraseña vacía para la edición estándar.':'Usa la misma contraseña en todos los dispositivos.')+'</p>')+field(connect?'Token':'Contraseña','pw','','password')+(write?field('Repite la contraseña','pw2','','password'):''),()=>{
+function ask(op){let connect=op==='connect',write=op==='book';
+ box(connect?'GitHub · Iria-Data':t(({read:'Importar cuaderno',book:'Exportar cuaderno'})[op]),(connect?'<p>'+t('Token para Iria-Data con permiso de lectura y escritura de contenido.')+'</p>'+btn(t('Generar token'),'Iria.github(1)'):'<p>'+t(op==='read'||op==='book'?'Deja la contraseña vacía para la edición estándar.':'Usa la misma contraseña en todos los dispositivos.')+'</p>')+field(connect?'Token':'Contraseña','pw','','password')+(write?field('Repite la contraseña','pw2','','password'):''),()=>{
  let pass=$('pw').value;
- if((write&&pass!==$('pw2').value)||(write&&(pass||op==='push')&&pass.length<12)||(!pass&&(connect||op==='pull'))){toast(t('Revisar')+(write?' · 12+':''));return false}
+ if((write&&pass!==$('pw2').value)||(write&&pass&&pass.length<12)||(!pass&&connect)){toast(t('Revisar')+(write?' · 12+':''));return false}
  if(op==='book'&&!pass&&!confirm(t('Copia sin cifrar')+'?'))return false;
- if(op==='push'&&!confirm(t('Subir cuaderno')+' → Iria-Data?'))return false;
+
  db.tab=term;
  if(op==='book'||op==='read')Iria.file(op,str(db),pass);
  else{closeBox();wait();Iria.sync(op,connect?pass:'',connect?'':pass,str(db),rev);return false}
  },'Continuar')}
-function replaceAll(d,sha){validate(d);if(!confirm(t('Reemplazar todo el cuaderno')+'?'))return;
+function replaceAll(d,sha,automatic=false){validate(d);if(!automatic&&!confirm(t('Reemplazar todo el cuaderno')+'?'))return;
  if(!Iria.previous(str(db)))throw Error();
- if(!Iria.save(str({db:d,rev:sha})))throw Error();db=d;rev=sha;past=[];future=[];term=db.tab<3?db.tab:0;go(db.tab===3?1:db.tab===4?2:0)}
+ if(!Iria.save(str({db:d,rev:sha,dirty:!sha})))throw Error();db=d;rev=sha;dirty=!sha;past=[];future=[];term=db.tab<3?db.tab:0;go(automatic?3:db.tab===3?1:db.tab===4?2:0)}
 function restoreAll(){try{replaceAll(JSON.parse(Iria.previous('')),'')}catch(e){toast(t('Sin copias'))}}
-function restore(){let list=db.items.filter(x=>x.day).sort((a,b)=>b.day.localeCompare(a.day));if(!list.length){toast(t('Sin copias'));return}
+function restore(){closeBox();let list=db.items.filter(x=>x.day).sort((a,b)=>b.day.localeCompare(a.day));if(!list.length){toast(t('Sin copias'));return}
  box(t('Restaurar copia'),select(list.map((x,i)=>[i,x.day+' · '+x.data.name]),0,''),()=>addGroup(clone(list[$('overlay').querySelector('select').value].data)))}
 function addGroup(data){let d=clone(db),x={id:uid(),day:'',data};d.items.push(x);validate(d);let n=data.name,i=2;while(active().some(y=>y.data.name===data.name))data.name=n+' '+i++;change(()=>{db.items.push(x);db.selected=x.id;page=0;term=0})}
 function applyTemplate(m){if(m.format!=='Iria-1'||!m.cols.length||m.cols.length>1000||m.weights.length!==m.cols.length||m.included.length!==m.cols.length)throw Error();
@@ -132,14 +165,16 @@ function receive(kind,data,sha){busy=false;closeBox();try{
  },'Crear privado');return}
  if(kind==='created'){alert(data+'/Iria-Data · '+t('Conecta ahora con un token solo para este repositorio.'));ask('connect');return}
  
- if(kind==='error'){toast(t(({key:'Contraseña o archivo incorrecto',conflict:'Hay cambios en GitHub. Exporta una copia local antes de descargar.',private:'El repositorio debe ser privado y propio.',empty:'Sin copias'})[data]||'Error')+(data.startsWith('HTTP')?' · '+data:''));return}
+ if(kind==='error'){toast(t(({missingRemote:'No se encuentra la copia remota',key:'Contraseña o archivo incorrecto',conflict:'Hay cambios en GitHub. Exporta una copia local antes de descargar.',private:'El repositorio debe ser privado y propio.',empty:'Sin copias'})[data]||'Error')+(data.startsWith('HTTP')?' · '+data:''));return}
  if(kind==='read'){replaceAll(JSON.parse(data),sha);return}
  if(kind==='readGroup'){addGroup(JSON.parse(data));return}
  if(kind==='readTemplate'){applyTemplate(JSON.parse(data));return}
- if(kind==='push'){rev=sha;persist()}if(kind==='connected'){rev='';persist()}
+ if(kind==='download'){replaceAll(JSON.parse(data),sha,true);toast(t('Sincronizado'));return}
+ if(kind==='conflict'){conflict(validate(JSON.parse(data)),sha);return}
+ if(kind==='push'){rev=sha;dirty=false;persist();render();toast(t('Sincronizado'));return}if(kind==='connected'){rev='';persist()}
  render();toast(kind==='connected'?'GitHub · '+data:t('Hecho'))
  }catch(e){toast(t('Error'))}}
-try{let raw=Iria.load();if(raw){let x=JSON.parse(raw);db=validate(x.db);rev=x.rev||'';term=db.tab<3?db.tab:0}else{init();persist()}render()}catch(e){$('app').textContent='Error · Iria';}
+try{let raw=Iria.load();if(raw){let x=JSON.parse(raw);db=validate(x.db);rev=x.rev||'';dirty=x.dirty!==false;term=db.tab<3?db.tab:0}else{init();persist()}render()}catch(e){$('app').textContent='Error · Iria';}
 
 
 function updateNotice(state){
