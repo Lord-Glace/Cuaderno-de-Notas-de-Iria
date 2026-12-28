@@ -8,7 +8,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
-[assembly: System.Reflection.AssemblyVersion("1.52.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.52.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
+[assembly: System.Reflection.AssemblyVersion("1.53.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.53.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
  public string title; public bool directTen;
  public string[] cols,weights;
  public string[][] rows,notes;
@@ -1034,18 +1034,27 @@ partial class Notes:Form {
  if(!ValidId(field.Text)){error.Text=BadId();return;}
  string id=field.Text;
  checking=true;ok.Enabled=windows.Enabled=false;field.ReadOnly=true;error.Text="";
- bool passwordMode=o==windows;
+ bool passwordMode=o==windows;string reason="UI";
  int verified=-1;
  try{
   if(passwordMode){
    var prompt=L("Usa o contrasinal da conta de Windows actual.","Usa la contraseña de la cuenta de Windows actual.","Erabili uneko Windows kontuaren pasahitza.","Fes servir la contrasenya del compte de Windows actual.");
-   verified=WindowsPassword.Verify(f.Handle,prompt)?1:0;
+   verified=WindowsPassword.Verify(f.Handle,prompt,out reason)?1:0;
   }else verified=await Hello.Verify(f.Handle,"Cuaderno de Notas de Iria · "+RecoveryTitle());
  }catch(Exception){verified=-1;}
  if(f.IsDisposed||!f.Visible)return;
  checking=false;ok.Enabled=windows.Enabled=true;field.ReadOnly=false;
  if(verified!=1){
-  if(passwordMode)error.Text=L("Non se verificou a conta. Precisas un contrasinal de Windows válido ou Windows Hello.","No se verificó la cuenta. Necesitas una contraseña de Windows válida o Windows Hello.","Ezin izan da kontua egiaztatu. Windows pasahitz balioduna edo Windows Hello behar duzu.","No s’ha verificat el compte. Cal una contrasenya de Windows vàlida o Windows Hello.");
+  if(passwordMode){
+   switch(reason){
+    case "cancel":error.Text="";break;
+    case "SID":error.Text=L("Usa a mesma conta coa que iniciaches Windows.","Usa la misma cuenta con la que iniciaste Windows.","Erabili Windowsen saioa hasteko erabili duzun kontua.","Fes servir el mateix compte amb què has iniciat Windows.");break;
+    case "empty":error.Text=L("Precisas un contrasinal de Windows ou Windows Hello.","Necesitas una contraseña de Windows o Windows Hello.","Windows pasahitza edo Windows Hello behar duzu.","Cal una contrasenya de Windows o Windows Hello.");break;
+    case "Windows 1326":error.Text=L("Windows rexeitou as credenciais (1326). Usa o contrasinal, non o PIN.","Windows rechazó las credenciales (1326). Usa la contraseña, no el PIN.","Windowsek kredentzialak baztertu ditu (1326). Erabili pasahitza, ez PINa.","Windows ha rebutjat les credencials (1326). Fes servir la contrasenya, no el PIN.");break;
+    case "Windows 1909":error.Text=L("Conta bloqueada (1909). Non volvas tentalo agora.","Cuenta bloqueada (1909). No vuelvas a intentarlo ahora.","Kontua blokeatuta (1909). Ez saiatu berriro orain.","Compte bloquejat (1909). No ho tornis a provar ara.");break;
+    default:error.Text=L("Non se puido completar a verificación.","No se pudo completar la verificación.","Ezin izan da egiaztapena osatu.","No s’ha pogut completar la verificació.")+" ("+reason+")";break;
+   }
+  }
   else if(verified<0){error.Text=L("Windows Hello non está dispoñible. Preme «Contrasinal de Windows».","Windows Hello no está disponible. Pulsa «Contraseña de Windows».","Windows Hello ez dago erabilgarri. Sakatu «Windows pasahitza».","Windows Hello no està disponible. Prem «Contrasenya de Windows».");windows.Focus();}
   else error.Text=L("Non se confirmou a identidade. Téntao de novo.","No se confirmó la identidad. Vuelve a intentarlo.","Ezin izan da identitatea egiaztatu. Saiatu berriro.","No s’ha confirmat la identitat. Torna-ho a provar.");
   return;
