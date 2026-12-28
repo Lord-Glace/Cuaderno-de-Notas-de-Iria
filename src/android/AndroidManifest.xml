@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="es.iria.caderno" android:versionCode="12" android:versionName="2.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="es.iria.caderno" android:versionCode="13" android:versionName="2.0">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
 <uses-permission android:name="android.permission.INTERNET"/>
 <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
@@ -19,5 +19,17 @@
 </receiver>
 <provider android:name=".Update" android:exported="false" android:grantUriPermissions="true" android:authorities="es.iria.caderno.update"/>
 <activity android:name=".Main" android:windowSoftInputMode="adjustResize" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+</activity>
+<activity-alias android:name=".Launcher_gl" android:targetActivity=".Main" android:label="Caderno de Notas de Iria" android:enabled="true" android:exported="true">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-</activity></application></manifest>
+</activity-alias>
+<activity-alias android:name=".Launcher_es" android:targetActivity=".Main" android:label="Cuaderno de Notas de Iria" android:enabled="false" android:exported="true">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity-alias>
+<activity-alias android:name=".Launcher_eu" android:targetActivity=".Main" android:label="Iriaren nota-koadernoa" android:enabled="false" android:exported="true">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity-alias>
+<activity-alias android:name=".Launcher_ca" android:targetActivity=".Main" android:label="Quadern de notes de l’Iria" android:enabled="false" android:exported="true">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity-alias>
+</application></manifest>

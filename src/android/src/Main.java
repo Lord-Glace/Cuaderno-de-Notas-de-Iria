@@ -52,6 +52,25 @@ public class Main extends Activity {
   String l=getSharedPreferences("lock",0).getString("locale","gl");
   return "es".equals(l)?es:"eu".equals(l)?eu:"ca".equals(l)?ca:gl;
  }
+ String appTitle(){return label("Caderno de Notas de Iria","Cuaderno de Notas de Iria","Iriaren nota-koadernoa","Quadern de notes de l’Iria");}
+ String appliedLocale;
+ void localizeTitle(String locale){
+  if(locale.equals(appliedLocale))return;
+  setTitle(appTitle());
+  if(Build.VERSION.SDK_INT>=28)setTaskDescription(new ActivityManager.TaskDescription(appTitle(),getApplicationInfo().icon,0xff101c29));
+  else setTaskDescription(new ActivityManager.TaskDescription(appTitle()));
+  android.content.pm.PackageManager pm=getPackageManager();
+  try{
+   for(String code:new String[]{locale,"gl","es","eu","ca"}){
+    ComponentName component=new ComponentName(this,getPackageName()+".Launcher_"+code);
+    boolean desired=locale.equals(code);
+    int current=pm.getComponentEnabledSetting(component);
+    boolean active=current==1||(current==0&&code.equals("gl"));
+    if(active!=desired)pm.setComponentEnabledSetting(component,desired?1:2,android.content.pm.PackageManager.DONT_KILL_APP);
+   }
+   appliedLocale=locale;
+  }catch(RuntimeException ignored){}
+ }
  void reveal(){
   if(!active||!unlocked||isDestroyed())return;
   if(!loaded){loaded=true;w.loadUrl("file:///android_asset/index.html");}
@@ -67,7 +86,7 @@ public class Main extends Activity {
   if(attempt!=id)return;
   attempt=null;id.cancel();
   if(!active)return;
-  Intent challenge=getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent("Cuaderno de Notas de Iria",null);
+  Intent challenge=getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent(appTitle(),null);
   if(challenge!=null){credential=true;try{startActivityForResult(challenge,83);}catch(ActivityNotFoundException e){credential=false;}}
  }
  void authenticate(){
@@ -84,7 +103,7 @@ public class Main extends Activity {
  }
  @android.annotation.TargetApi(28)
  void modern(CancellationSignal id){
-  android.hardware.biometrics.BiometricPrompt.Builder b=new android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("Cuaderno de Notas de Iria");
+  android.hardware.biometrics.BiometricPrompt.Builder b=new android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle(appTitle());
   if(Build.VERSION.SDK_INT>=30)b.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG|android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL);
   else if(Build.VERSION.SDK_INT==29)b.setDeviceCredentialAllowed(true);
   else b.setNegativeButton("PIN",getMainExecutor(),(d,i)->fallback(id));
@@ -158,7 +177,7 @@ public class Main extends Activity {
  }
  class Bridge{
  @JavascriptInterface public void lockLanguage(String l){
-  if(l!=null&&l.matches("gl|es|ca|eu"))getSharedPreferences("lock",0).edit().putString("locale",l).apply();
+  if(l!=null&&l.matches("gl|es|ca|eu")){getSharedPreferences("lock",0).edit().putString("locale",l).apply();runOnUiThread(()->localizeTitle(l));}
  }
  @JavascriptInterface public String takeDay(){
   Intent i=getIntent();if(!Reminder.FIRE.equals(i.getAction()))return "";
@@ -210,7 +229,7 @@ public class Main extends Activity {
  @JavascriptInterface public boolean remembered(){try{return !secret("syncKey",null).isEmpty();}catch(Exception e){return false;}}
  @JavascriptInterface public boolean connected(){try{return !secret("token",null).isEmpty();}catch(Exception e){return false;}}
  @JavascriptInterface public void forget(){worker.execute(()->{try{secret("syncKey","");secret("token","");getSharedPreferences("account",0).edit().clear().commit();result("done","","");}catch(Exception e){error(e);}});}
- @JavascriptInterface public void print(){runOnUiThread(()->((PrintManager)getSystemService(PRINT_SERVICE)).print("Iria",w.createPrintDocumentAdapter("Iria"),null));}
+ @JavascriptInterface public void print(String course){runOnUiThread(()->((PrintManager)getSystemService(PRINT_SERVICE)).print(course,w.createPrintDocumentAdapter(course+".pdf"),null));}
  @JavascriptInterface public void file(String op,String body,String pw){runOnUiThread(()->{
  boolean read=op.startsWith("read");
  if(!op.equals("template")&&!op.equals("readTemplate")&&(pw.isEmpty()||(!read&&pw.length()<12))){result("error","key","");return;}task=op;pending=body;pass=pw;

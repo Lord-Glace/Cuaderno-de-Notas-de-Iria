@@ -8,7 +8,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
-[assembly: System.Reflection.AssemblyVersion("2.0.0.0")][assembly: System.Reflection.AssemblyFileVersion("2.0.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
+[assembly: System.Reflection.AssemblyVersion("2.0.0.1")][assembly: System.Reflection.AssemblyFileVersion("2.0.0.1")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
  public string title; public bool directTen;
  public string[] cols,weights;
  public string[][] rows,notes;
@@ -850,7 +850,7 @@ partial class Notes:Form {
  language=order[lang.SelectedIndex];
  lang.AccessibleName=T("Idioma");
  labels[4]=T("Calendario");labels[3]=T("Nota final");summary.Columns[0].HeaderText=T("Alumno");summary.Columns[4].HeaderText=T("Nota final / 10");summary.Columns[5].HeaderText=GradeTitle();
- Text="Cuaderno de Notas de Iria";
+ Text=T("Cuaderno de Notas de Iria");
  foreach(var pair in captions)pair.Key.Text=T(pair.Value);
  for(int i=0;i<3;i++){labels[i]=T((i+1)+".ª evaluación");tabs[i].Text=labels[i];summary.Columns[i+1].HeaderText=labels[i];}
  ThemeNames();
@@ -1039,8 +1039,8 @@ partial class Notes:Form {
  try{
   if(passwordMode){
    var prompt=L("Usa o contrasinal da conta de Windows actual.","Usa la contraseña de la cuenta de Windows actual.","Erabili uneko Windows kontuaren pasahitza.","Fes servir la contrasenya del compte de Windows actual.");
-   verified=WindowsPassword.Verify(f.Handle,prompt,out reason)?1:0;
-  }else verified=await Hello.Verify(f.Handle,"Cuaderno de Notas de Iria · "+RecoveryTitle());
+   verified=WindowsPassword.Verify(f.Handle,T("Cuaderno de Notas de Iria"),prompt,out reason)?1:0;
+  }else verified=await Hello.Verify(f.Handle,T("Cuaderno de Notas de Iria")+" · "+RecoveryTitle());
  }catch(Exception){verified=-1;}
  if(f.IsDisposed||!f.Visible)return;
  checking=false;ok.Enabled=windows.Enabled=true;field.ReadOnly=false;
@@ -1591,9 +1591,16 @@ var dni=new TextBox{Left=24,Top=312,Width=460,MaxLength=20,Visible=create,TabInd
  } void OpenCopy(){using(var f=new OpenFileDialog{Title=T("Abrir copia"),Filter=T("Cuaderno de notas|*.json").Replace("*.json","*.moucho")+"|JSON|*.json"})if(f.ShowDialog(this)==DialogResult.OK)try{
  var data=String.Equals(Path.GetExtension(f.FileName),".json",StringComparison.OrdinalIgnoreCase)?ParseGroup(File.ReadAllText(f.FileName)):OpenEncrypted(f.FileName,true);
  if(data!=null)NewGroup(data);}catch{Notice(T("No se pudo abrir la copia."));}}
+ static string CoursePdfName(string course){
+ string name=String.Join("-",course.Split(Path.GetInvalidFileNameChars())).Trim().TrimEnd(' ','.');
+ if(name.EndsWith(".pdf",StringComparison.OrdinalIgnoreCase))name=name.Substring(0,name.Length-4).TrimEnd(' ','.');
+ if(name.Length==0)name="Iria";
+ if(System.Text.RegularExpressions.Regex.IsMatch(name,@"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\.|$)",System.Text.RegularExpressions.RegexOptions.IgnoreCase))name="_"+name;
+ return name+".pdf";
+ }
  void ExportPdf(){
  if(!ConfirmWeights(false))return;
- using(var dlg=new SaveFileDialog{OverwritePrompt=false,Title=T("Exportar a PDF"),Filter=T("Documento PDF|*.pdf"),DefaultExt="pdf",FileName=String.Concat(group.name.Split(Path.GetInvalidFileNameChars()))+" - "+labels[term]+".pdf"}){
+ using(var dlg=new SaveFileDialog{OverwritePrompt=false,Title=T("Exportar a PDF"),Filter=T("Documento PDF|*.pdf"),DefaultExt="pdf",FileName=CoursePdfName(group.name)}){
  if(dlg.ShowDialog(this)!=DialogResult.OK)return;
  if(!String.Equals(Path.GetExtension(dlg.FileName),".pdf",StringComparison.OrdinalIgnoreCase))dlg.FileName+=".pdf";
  if(!ConfirmFile(dlg.FileName)||!Ask(L("O PDF conterá as notas sen cifrar. Queres continuar?","El PDF contendrá las notas sin cifrar. ¿Quieres continuar?","PDFko notak ez dira zifratuko. Jarraitu nahi duzu?","El PDF contindrà les notes sense xifrar. Vols continuar?")))return;

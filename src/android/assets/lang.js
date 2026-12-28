@@ -1,5 +1,5 @@
 const words={}
-for(let row of `Cuaderno de Iria|Caderno de Iria|Iriaren koadernoa|Quadern de l’Iria
+for(let row of `Cuaderno de Notas de Iria|Caderno de Notas de Iria|Iriaren nota-koadernoa|Quadern de notes de l’Iria
 Examen|Exame|Azterketa|Examen
 Trabajo|Traballo|Lana|Treball
 Tareas|Tarefas|Zereginak|Tasques

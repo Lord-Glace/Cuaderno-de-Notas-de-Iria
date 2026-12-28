@@ -102,7 +102,7 @@ function render(){
  if(Iria.lockLanguage)Iria.lockLanguage(db.locale);
  document.documentElement.lang=db.locale;document.body.className=db.theme;
  let names=['Notas','Final','Calendario','Archivo'],icons=['▤','◎','▦','☰'];
- $('app').innerHTML='<header><img src="buho.png"><b>'+t('Cuaderno de Iria')+'</b><button onclick="travel(false)" '+(past.length?'':'disabled')+'>↶</button><button onclick="travel(true)" '+(future.length?'':'disabled')+'>↷</button>'+btn('⚙','settings()')+'</header><main id="main"></main><nav>'+names.map((k,i)=>btn('<strong>'+icons[i]+'</strong>'+t(k),'go('+i+')',i===page?'active':'')).join('')+'</nav>';
+ $('app').innerHTML='<header><img src="buho.png"><b>'+t('Cuaderno de Notas de Iria')+'</b><button onclick="travel(false)" '+(past.length?'':'disabled')+'>↶</button><button onclick="travel(true)" '+(future.length?'':'disabled')+'>↷</button>'+btn('⚙','settings()')+'</header><main id="main"></main><nav>'+names.map((k,i)=>btn('<strong>'+icons[i]+'</strong>'+t(k),'go('+i+')',i===page?'active':'')).join('')+'</nav>';
  $('main').innerHTML=(page<2?'<div class="row">'+select(active().map(x=>[x.id,x.data.name]),db.selected,'db.selected=this.value;persist();render()')+btn('···','editGroup(false)','fit')+btn('＋ '+t('Grupo'),'editGroup(true)','fit')+'</div>':'')+[grades,finalView,calendar,files][page]();
 }
 function editGroup(create){box(t(create?'Nuevo grupo':'Grupo'),field('Nombre','name',create?'':G().name)+(create?'':groupTools()+btn(t('Eliminar grupo'),'deleteGroup()','danger')),()=>{
@@ -175,7 +175,7 @@ function files(){
  '<p class="sub">'+(linked?esc(Iria.login())+'/Cuaderno-Data · <span id="syncLabel">'+esc(syncLabel())+'</span>':t('Repositorio privado · solo para Iria'))+'</p></section>'+
  '<section><details><summary>'+t('Copias del cuaderno')+'</summary>'+btn(t('Exportar cuaderno'),"ask('book')")+btn(t('Importar cuaderno'),"ask('read')")+btn(t('Recuperar copia anterior'),'restoreAll()')+'</details></section>'+
  '<section><details><summary>'+t('Ajustes')+' · GitHub</summary>'+account+'</details></section>'+
- '<section><details><summary>Cuaderno de Notas de Iria · Android 2.0</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
+ '<section><details><summary>'+t("Cuaderno de Notas de Iria")+' · Android 2.0</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
 }
 function disconnect(){
  if(flight){toast(t('Sincronizando…'));return}
@@ -207,8 +207,9 @@ function conflict(remote,sha){
  })
 }
 function warn(){return !G().terms.some(b=>weight(b)>100)||confirm(t('Peso total')+' > 100 %. '+t('¿Continuar?'))}
+function pdfName(course){return String(course||'').replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').trim().replace(/[. ]+$/,'').replace(/\.pdf$/i,'').trim()||'Iria'}
 function pdf(fin){closeBox();if(!warn())return;let b=B(),html='';for(let j=0;j<(fin?1:b.cols.length);j+=4){let cols=fin?['1','2','3']:b.cols.slice(j,j+4).map((c,k)=>c+' · '+b.weights[j+k]+' %');html+='<article><h2>'+esc(G().name)+' · '+(fin?t('Nota final'):(term+1)+' '+t('Eval.'))+'</h2><table><thead><tr><th>'+t('Alumno')+'</th>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>'+b.rows.map((r,i)=>{let a=G().terms.map(x=>score(x,i)),v=fin?(a.includes(null)?null:a.reduce((x,y)=>x+y)/3):a[term];return '<tr><td>'+esc(r[0])+'</td>'+(fin?a.map(fmt):r.slice(j+1,j+5)).map(x=>'<td>'+esc(x)+'</td>').join('')+'<td>'+fmt(v)+' '+rank(v)+'</td></tr>'}).join('')+'</tbody></table></article>'}
- $('report').innerHTML=html;Iria.print()}
+ $('report').innerHTML=html;Iria.print(pdfName(G().name))}
 function file(op){closeBox();
  if(op==='group'||op==='readGroup'){
  let save=op==='group';if(save&&!warn())return;

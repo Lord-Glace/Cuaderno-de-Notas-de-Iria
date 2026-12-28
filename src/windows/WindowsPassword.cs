@@ -88,13 +88,13 @@ internal static class WindowsPassword {
    LsaDeregisterLogonProcess(handle);
   }
  }
- internal static bool Verify(IntPtr owner,string message,out string reason){
+ internal static bool Verify(IntPtr owner,string title,string message,out string reason){
   reason="SID";
   using(var current=WindowsIdentity.GetCurrent()){
    var expected=current.User;
    if(expected==null||current.IsAnonymous||current.IsGuest||current.IsSystem)return false;
    string linked=LinkedAccount(expected);
-   var info=new PromptInfo{size=Marshal.SizeOf(typeof(PromptInfo)),owner=owner,caption="Cuaderno de Notas de Iria",message=message+"\n"+(linked??current.Name)};
+   var info=new PromptInfo{size=Marshal.SizeOf(typeof(PromptInfo)),owner=owner,caption=title,message=message+"\n"+(linked??current.Name)};
    IntPtr buffer=IntPtr.Zero,password=IntPtr.Zero,token=IntPtr.Zero;
    int size=0;uint package=0;
    const int capacity=1024;
