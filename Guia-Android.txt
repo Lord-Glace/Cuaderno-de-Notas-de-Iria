@@ -1,6 +1,7 @@
-CUADERNO DE NOTAS DE IRIA · ANDROID 1.9
+CUADERNO DE NOTAS DE IRIA · ANDROID 1.10
 
 Primer uso
+Al abrir el cuaderno y al volver desde segundo plano, Android solicita identificación. Utiliza la huella u otro método biométrico admitido, o el PIN, patrón o contraseña del dispositivo. Si no tienes bloqueo de pantalla, configúralo primero. Cualquier persona que pueda desbloquear el móvil por estos medios podrá abrir el cuaderno.
 Instala el APK en un móvil Android 8 o posterior con WebView actualizado. Al abrirlo verás la interfaz en gallego. La rueda superior permite elegir el idioma y el tema. El cuaderno funciona sin cuenta. Para enviar una captura de un problema, usa Ajustes → Permitir capturas durante 1 minuto. La protección vuelve al salir de la aplicación o cuando termina el minuto. Evita mostrar datos del alumnado. Antes de usar datos reales comprueba con el centro que puedes almacenarlos en un servicio externo.
 
 Si ya usabas el repositorio de datos anterior, renómbralo a Cuaderno-Data en GitHub antes de sincronizar. Comprueba los permisos del token. La aplicación no cambia el nombre de repositorios existentes por su cuenta.

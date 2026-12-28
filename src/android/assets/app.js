@@ -99,6 +99,7 @@ function accept(){if(submit&&submit()!==false)closeBox()}
 function go(p){page=p;window.scrollTo(0,0);render()}
 function pick(i){term=i;db.tab=i;persist();render()}
 function render(){
+ if(Iria.lockLanguage)Iria.lockLanguage(db.locale);
  document.documentElement.lang=db.locale;document.body.className=db.theme;
  let names=['Notas','Final','Calendario','Archivo'],icons=['▤','◎','▦','☰'];
  $('app').innerHTML='<header><img src="buho.png"><b>'+t('Cuaderno de Iria')+'</b><button onclick="travel(false)" '+(past.length?'':'disabled')+'>↶</button><button onclick="travel(true)" '+(future.length?'':'disabled')+'>↷</button>'+btn('⚙','settings()')+'</header><main id="main"></main><nav>'+names.map((k,i)=>btn('<strong>'+icons[i]+'</strong>'+t(k),'go('+i+')',i===page?'active':'')).join('')+'</nav>';
@@ -174,7 +175,7 @@ function files(){
  '<p class="sub">'+(linked?esc(Iria.login())+'/Cuaderno-Data · <span id="syncLabel">'+esc(syncLabel())+'</span>':t('Repositorio privado · solo para Iria'))+'</p></section>'+
  '<section><details><summary>'+t('Copias del cuaderno')+'</summary>'+btn(t('Exportar cuaderno'),"ask('book')")+btn(t('Importar cuaderno'),"ask('read')")+btn(t('Recuperar copia anterior'),'restoreAll()')+'</details></section>'+
  '<section><details><summary>'+t('Ajustes')+' · GitHub</summary>'+account+'</details></section>'+
- '<section><details><summary>Cuaderno de Notas de Iria · Android 1.9</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
+ '<section><details><summary>Cuaderno de Notas de Iria · Android 1.10</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
 }
 function disconnect(){
  if(flight){toast(t('Sincronizando…'));return}

@@ -39,9 +39,75 @@ public class Main extends Activity {
  w.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}});
  w.setWebChromeClient(new WebChromeClient());
  w.addJavascriptInterface(new Bridge(),"Iria");
- w.loadUrl("file:///android_asset/index.html");
+ w.setVisibility(View.INVISIBLE);
+ gate=new android.widget.Button(this);
+ gate.setTextColor(0xffffffff);gate.setBackgroundColor(0xff06695e);gate.setAllCaps(false);
+ gate.setOnClickListener(v->authenticate());
+ frame.addView(gate,new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
  }
- public void onBackPressed(){w.evaluateJavascript("back()",v->{if(!"true".equals(v))moveTaskToBack(true);});}
+ android.widget.Button gate;
+ boolean loaded,unlocked,active,credential,cancelled;
+ CancellationSignal attempt;
+ String label(String gl,String es,String eu,String ca){
+  String l=getSharedPreferences("lock",0).getString("locale","gl");
+  return "es".equals(l)?es:"eu".equals(l)?eu:"ca".equals(l)?ca:gl;
+ }
+ void reveal(){
+  if(!active||!unlocked||isDestroyed())return;
+  if(!loaded){loaded=true;w.loadUrl("file:///android_asset/index.html");}
+  gate.setVisibility(View.GONE);w.setVisibility(View.VISIBLE);
+  w.evaluateJavascript("if(typeof soon==='function')soon(800)",null);
+  if(returnInstall){returnInstall=false;if(getPackageManager().canRequestPackageInstalls())install();}
+ }
+ void success(CancellationSignal id){
+  if(attempt!=id||isDestroyed())return;
+  attempt=null;unlocked=true;reveal();
+ }
+ void fallback(CancellationSignal id){
+  if(attempt!=id)return;
+  attempt=null;id.cancel();
+  if(!active)return;
+  Intent challenge=getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent("Cuaderno de Notas de Iria",null);
+  if(challenge!=null){credential=true;try{startActivityForResult(challenge,83);}catch(ActivityNotFoundException e){credential=false;}}
+ }
+ void authenticate(){
+  if(!active||credential||unlocked||attempt!=null)return;
+  if(!getSystemService(KeyguardManager.class).isDeviceSecure()){
+   gate.setText(label("Configura o bloqueo do móbil","Configura el bloqueo del móvil","Konfiguratu mugikorraren blokeoa","Configura el bloqueig del mòbil"));
+   gate.setOnClickListener(v->{try{startActivity(new Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS));}catch(ActivityNotFoundException ignored){}});
+   return;
+  }
+  gate.setOnClickListener(v->authenticate());
+  gate.setText(label("Desbloquear","Desbloquear","Desblokeatu","Desbloqueja"));
+  CancellationSignal id=new CancellationSignal();attempt=id;
+  try{if(Build.VERSION.SDK_INT>=28)modern(id);else legacy(id);}catch(RuntimeException e){fallback(id);}
+ }
+ @android.annotation.TargetApi(28)
+ void modern(CancellationSignal id){
+  android.hardware.biometrics.BiometricPrompt.Builder b=new android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("Cuaderno de Notas de Iria");
+  if(Build.VERSION.SDK_INT>=30)b.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG|android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+  else if(Build.VERSION.SDK_INT==29)b.setDeviceCredentialAllowed(true);
+  else b.setNegativeButton("PIN",getMainExecutor(),(d,i)->fallback(id));
+  b.build().authenticate(id,getMainExecutor(),new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback(){
+   public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult result){success(id);}
+   public void onAuthenticationError(int code,CharSequence message){
+    if(attempt!=id)return;
+    if(code==android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_CANCELED||code==android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED||code==13)attempt=null;else fallback(id);
+   }
+  });
+ }
+ void legacy(CancellationSignal id){
+  android.hardware.fingerprint.FingerprintManager m=getSystemService(android.hardware.fingerprint.FingerprintManager.class);
+  if(m==null||!m.isHardwareDetected()||!m.hasEnrolledFingerprints()){fallback(id);return;}
+  gate.setText(label("Usa a pegada ou toca para usar o PIN","Usa la huella o toca para usar el PIN","Erabili hatz-marka edo sakatu PINa erabiltzeko","Fes servir l’empremta o toca per fer servir el PIN"));
+  gate.setOnClickListener(v->fallback(id));
+  m.authenticate(null,id,0,new android.hardware.fingerprint.FingerprintManager.AuthenticationCallback(){
+   public void onAuthenticationSucceeded(android.hardware.fingerprint.FingerprintManager.AuthenticationResult result){success(id);}
+   public void onAuthenticationError(int c,CharSequence s){fallback(id);}
+  },null);
+
+ }
+ public void onBackPressed(){if(!unlocked){moveTaskToBack(true);return;}w.evaluateJavascript("back()",v->{if(!"true".equals(v))moveTaskToBack(true);});}
  void result(String kind,String data,String rev){runOnUiThread(()->{if(!isDestroyed())w.evaluateJavascript("receive("+JSONObject.quote(kind)+","+JSONObject.quote(data)+","+JSONObject.quote(rev)+")",null);});}
  void syncResult(boolean auto,String kind,String data,String rev){
   if(!auto){result(kind,data,rev);return;}
@@ -62,9 +128,20 @@ public class Main extends Activity {
  startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Update.URI,Update.APK).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
  }catch(Exception e){returnInstall=false;info("error");}
  }
- protected void onResume(){super.onResume();if(w!=null)w.evaluateJavascript("if(typeof soon==='function')soon(800)",null);if(returnInstall){returnInstall=false;if(getPackageManager().canRequestPackageInstalls())install();}}
+ protected void onResume(){
+  super.onResume();active=true;
+  if(unlocked)reveal();
+  else if(cancelled){cancelled=false;gate.setOnClickListener(v->authenticate());gate.setText(label("Desbloquear","Desbloquear","Desblokeatu","Desbloqueja"));}
+  else authenticate();
+ }
+ protected void onStop(){
+  unlocked=false;
+  CancellationSignal old=attempt;attempt=null;if(old!=null)old.cancel();
+  super.onStop();
+ }
  final Runnable protect=()->getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
  protected void onPause(){
+ active=false;w.setVisibility(View.INVISIBLE);gate.setVisibility(View.VISIBLE);
  if(w!=null){w.removeCallbacks(protect);w.evaluateJavascript("if(typeof leaveSync==='function')leaveSync()",null);}
  protect.run();super.onPause();
  }
@@ -78,6 +155,9 @@ public class Main extends Activity {
   if(code==56&&!Reminder.enabled(this))reminderMsg("Notificaciones desactivadas");
  }
  class Bridge{
+ @JavascriptInterface public void lockLanguage(String l){
+  if(l!=null&&l.matches("gl|es|ca|eu"))getSharedPreferences("lock",0).edit().putString("locale",l).apply();
+ }
  @JavascriptInterface public String takeDay(){
   Intent i=getIntent();if(!Reminder.FIRE.equals(i.getAction()))return "";
   String date=i.getStringExtra("date");i.removeExtra("date");return date==null?"":date;
@@ -231,6 +311,7 @@ public class Main extends Activity {
  }
  protected void onActivityResult(int code,int status,Intent i){
  super.onActivityResult(code,status,i);
+ if(code==83){if(credential&&status==RESULT_OK)unlocked=true;else cancelled=true;credential=false;reveal();return;}
  if(code!=42)return;
  final String op=task,data=pending,pw=pass;task=pending=pass=null;
  if(status!=RESULT_OK||i==null||op==null){result("cancel","","");return;}
