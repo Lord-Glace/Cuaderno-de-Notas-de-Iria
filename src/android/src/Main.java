@@ -126,6 +126,8 @@ public class Main extends Activity {
  return;
  }
  startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Update.URI,Update.APK).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+ SharedPreferences prefs=getSharedPreferences("updates",0);
+ prefs.edit().putString("launched",prefs.getString("staged","")).apply();
  }catch(Exception e){returnInstall=false;info("error");}
  }
  protected void onResume(){
@@ -191,7 +193,7 @@ public class Main extends Activity {
 
  @JavascriptInterface public void updates(boolean manual){
  worker.execute(()->{try{
- boolean available=Update.check(Main.this);
+ boolean available=Update.check(Main.this,manual);
  if(available)info("offer");else if(manual)info("current");
  }catch(Exception e){if(manual)info("error");}});
  }

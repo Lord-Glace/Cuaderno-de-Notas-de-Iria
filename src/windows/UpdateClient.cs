@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -24,8 +24,8 @@ partial class Notes {
  return true;
  }catch{return false;}
  }
- static byte[] FetchRelease(string ext){
- var r=(HttpWebRequest)WebRequest.Create(ReleaseRoot+(ext==".exe"?"Cuaderno%20de%20notas%20de%20Iria":Edition)+ext);
+ static byte[] FetchRelease(string ext,string suffix=""){
+ var r=(HttpWebRequest)WebRequest.Create(ReleaseRoot+(ext==".exe"?"Cuaderno%20de%20notas%20de%20Iria":Edition)+ext+suffix);
  r.UserAgent="Iria-Windows";r.Timeout=12000;r.ReadWriteTimeout=15000;r.AllowAutoRedirect=false;
  using(var resp=(HttpWebResponse)r.GetResponse())using(var stream=resp.GetResponseStream())using(var buf=new MemoryStream()){
  if(resp.StatusCode!=HttpStatusCode.OK)throw new IOException();
@@ -33,8 +33,41 @@ partial class Notes {
  while((n=stream.Read(block,0,block.Length))>0){if(buf.Length+n>32000000)throw new IOException();buf.Write(block,0,n);}
  return buf.ToArray();
  }}
+ static byte[] DownloadVerified(string manifest){
+  Version version;
+  if(!VerifyRelease(manifest,null,out version))throw new InvalidDataException();
+  string revision=Uri.EscapeDataString(manifest.Split('|')[2]);
+  for(int n=0;n<3;n++){
+   try{
+    byte[] data=FetchRelease(".exe","?sha256="+revision+"&attempt="+n);
+    if(VerifyRelease(manifest,data,out version))return data;
+    if(n==2)throw new InvalidDataException();
+   }catch(WebException){if(n==2)throw;}
+   System.Threading.Thread.Sleep(700*(n+1));
+  }
+  throw new InvalidDataException();
+ }
+ static void InstallVerified(string file,byte[] bytes,string manifest){
+  Version v;
+  if(!VerifyRelease(manifest,bytes,out v))throw new InvalidDataException();
+  string temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
+  string previous=file+"."+Guid.NewGuid().ToString("N")+".old";
+  try{
+   using(var f=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){f.Write(bytes,0,bytes.Length);f.Flush(true);}
+   if(!VerifyRelease(manifest,File.ReadAllBytes(temp),out v))throw new InvalidDataException();
+   for(int n=0;;n++){
+    try{File.Move(file,previous);break;}
+    catch(IOException ex){
+     int code=ex.HResult&65535;
+     if(n>=5||(code!=32&&code!=33))throw;
+     System.Threading.Thread.Sleep(400);
+    }
+   }
+   try{File.Move(temp,file);}catch{File.Move(previous,file);throw;}
+  }finally{try{if(File.Exists(temp))File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
+ }
  async void CheckUpdates(){
- bool accepted=false;
+ bool accepted=false,installing=false;
  try{
  await Task.Delay(3200);if(IsDisposed||!Visible)return;
  ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
@@ -43,20 +76,21 @@ partial class Notes {
  if(!VerifyRelease(manifest,null,out v)||v<=typeof(Notes).Assembly.GetName().Version||IsDisposed||!Visible||!Enabled)return;
  if(!Ask(Loc("Hai unha nova versión. Queres instalala?","Hay una versión nueva. ¿Quieres instalarla?","Bertsio berria dago. Instalatu nahi duzu?","Hi ha una versió nova. Vols instal·lar-la?")+"   "+v))return;
  accepted=true;
- byte[] bytes=await Task.Run(()=>FetchRelease(".exe"));
+ byte[] bytes=await Task.Run(()=>DownloadVerified(manifest));
  if(IsDisposed||!Visible)return;
- if(!VerifyRelease(manifest,bytes,out v))throw new InvalidDataException();
+ installing=true;
  string file=Application.ExecutablePath;
- string temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
- string previous=file+"."+Guid.NewGuid().ToString("N")+".old";
- try{
- using(var f=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){f.Write(bytes,0,bytes.Length);f.Flush(true);}
- if(!VerifyRelease(manifest,File.ReadAllBytes(temp),out v))throw new InvalidDataException();
- File.Move(file,previous);
- try{File.Move(temp,file);}catch{File.Move(previous,file);throw;}
- }finally{if(File.Exists(temp))File.Delete(temp);}
+ await Task.Run(()=>InstallVerified(file,bytes,manifest));
+ if(IsDisposed)return;
  Notice(Loc("Actualización instalada. Pecha e volve abrir o programa.","Actualización instalada. Cierra y vuelve a abrir el programa.","Eguneratzea instalatu da. Itxi eta ireki berriro programa.","Actualització instal·lada. Tanca i torna a obrir el programa."));
- }catch{if(accepted&&!IsDisposed)Notice(Loc("Non se puido instalar a actualización.","No se pudo instalar la actualización.","Ezin izan da eguneratzea instalatu.","No s’ha pogut instal·lar l’actualització."));}
+ }catch(Exception ex){
+  if(!accepted||IsDisposed)return;
+  string message;
+  if(ex is InvalidDataException)message=Loc("A descarga non coincide coa firma. Téntao máis tarde.","La descarga no coincide con la firma. Inténtalo más tarde.","Deskarga ez dator bat sinadurarekin. Saiatu geroago.","La descàrrega no coincideix amb la signatura. Torna-ho a provar més tard.");
+  else if(!installing)message=Loc("Fallou a descarga. Comproba a conexión.","Falló la descarga. Comprueba la conexión.","Deskargak huts egin du. Egiaztatu konexioa.","Ha fallat la descàrrega. Comprova la connexió.");
+  else if(ex is UnauthorizedAccessException)message=Loc("Sen permiso para actualizar nesta carpeta.","Sin permiso para actualizar en esta carpeta.","Ez dago karpeta honetan eguneratzeko baimenik.","Sense permís per actualitzar en aquesta carpeta.");
+  else message=Loc("Non se puido substituír o programa. Pecha as outras copias e téntao de novo.","No se pudo sustituir el programa. Cierra las otras copias y vuelve a intentarlo.","Ezin izan da programa ordeztu. Itxi beste kopiak eta saiatu berriro.","No s’ha pogut substituir el programa. Tanca les altres còpies i torna-ho a provar.");
+  Notice(message+" (0x"+ex.HResult.ToString("X8")+")");
+ }
  }
 }
-

@@ -22,10 +22,9 @@ public class Update extends ContentProvider {
   return remote!=null&&remote.packageName.equals(local.packageName)&&remote.versionCode>local.versionCode&&
      local.signatures!=null&&local.signatures.length>0&&Arrays.equals(local.signatures,remote.signatures);
  }
- static synchronized boolean check(Context c)throws Exception{
+ static synchronized boolean check(Context c,boolean manual)throws Exception{
   File path=target(c);
-  // A declined or withdrawn package must never override the current release.
-  if(path.exists()&&!path.delete())throw new IOException();
+
   JSONObject info=Cloud.github(Cloud.API+"/contents/android/Cuaderno%20de%20notas%20de%20Iria.apk?ref=main",null);
   String sha=info.getString("sha");
   SharedPreferences prefs=c.getSharedPreferences("updates",0);
@@ -34,6 +33,11 @@ public class Update extends ContentProvider {
   PackageInfo local=pm.getPackageInfo(c.getPackageName(),PackageManager.GET_SIGNATURES);
   String verified=local.versionCode+":"+sha;
   if(verified.equals(prefs.getString("verified","")))return false;
+  // Do not reopen an installer the user has already launched for this exact build.
+  if(!manual&&verified.equals(prefs.getString("launched","")))return false;
+  if(verified.equals(prefs.getString("staged",""))&&path.exists()&&valid(c,path))return true;
+  prefs.edit().remove("staged").apply();
+  if(path.exists()&&!path.delete())throw new IOException();
   byte[] bytes="base64".equals(info.optString("encoding"))?Base64.getMimeDecoder().decode(info.getString("content")):
       Cloud.request(Cloud.API+"/git/blobs/"+sha,null,null,true);
   File temp=new File(c.getCacheDir(),"incoming.apk");
@@ -45,6 +49,7 @@ public class Update extends ContentProvider {
    }
    if(candidate.versionCode<=local.versionCode){prefs.edit().putString("verified",verified).apply();return false;}
    if(!temp.renameTo(path))throw new IOException();
+   prefs.edit().putString("staged",verified).apply();
    return true;
   }finally{if(temp.exists())temp.delete();}
  }
