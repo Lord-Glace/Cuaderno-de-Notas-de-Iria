@@ -28,7 +28,7 @@ Si eliges Recordar y sincronizar automáticamente, la contraseña se almacena ci
 En Notas abre ··· junto al grupo y despliega Archivo para usar plantillas, PDF y copias individuales.
 La copia local usa Android Keystore y se abre desde el móvil desbloqueado. Antes de desinstalar o borrar datos, exporta una copia cifrada y comprueba que puedes abrirla.
 
-Windows 2.0
+Windows 2.1
 Si prefieres la conexión manual, pulsa GitHub · Conectar y elige Token. Pega el token de este equipo con los permisos del paso 3 y escribe dos veces la misma contraseña de sincronización que en Android. Puede ser distinta de la de inicio de sesión. Si ya hay una copia en GitHub, acepta descargarla solo si es la que quieres conservar. Para enviar la del PC, rechaza la descarga y confirma la subida. Ante la duda, cancela. Si aparece Revisar cambios, pulsa Sincronizar todo y compara las versiones antes de elegir.
 
 Transferencia manual
@@ -37,7 +37,7 @@ En Notas toca el nombre para editar o eliminar alumnos y la cabecera para config
 
 Recordatorios del calendario
 Toca un día, escribe la anotación, marca Notificar y elige una hora futura. Pulsa Guardar y concede el permiso de notificaciones si Android lo solicita. Si ves Permitir alarmas exactas, puedes conceder ese permiso para evitar retrasos. Cada día admite un aviso. Se usa la hora local del dispositivo. Para cambiar el aviso, vuelve a editar la nota. Para cancelarlo, desmarca Notificar y guarda, o elimina la anotación.
-La notificación oculta el contenido de la nota. Tócala para leerla. Las horas se incluyen en el cuaderno cifrado de Android. Windows 2.0 conserva las horas. Los avisos se reciben en Android. Si sincronizas en otro móvil, revisa sus permisos de notificaciones.
+La notificación oculta el contenido de la nota. Tócala para leerla. Las horas se incluyen en el cuaderno cifrado de Android. Windows 2.1 conserva las horas. Los avisos se reciben en Android. Si sincronizas en otro móvil, revisa sus permisos de notificaciones.
 
 Pruebas
 Prueba primero con datos ficticios. Se comprobó la emisión del código en GitHub. Las pruebas de intercambio de cuadernos usaron respuestas simuladas.

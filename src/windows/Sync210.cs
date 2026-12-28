@@ -171,7 +171,7 @@ partial class Notes {
  static JavaScriptSerializer ApiJson(){return new JavaScriptSerializer{MaxJsonLength=67108864};}
  static byte[] Api(string route,string token,string body=null,bool raw=false){
   var req=(HttpWebRequest)WebRequest.Create((token==null?"https://github.com/login/":"https://api.github.com/")+route);
-  req.UserAgent="Iria-Windows/2.0";req.Timeout=20000;req.ReadWriteTimeout=20000;req.AllowAutoRedirect=false;
+  req.UserAgent="Iria-Windows/2.1";req.Timeout=20000;req.ReadWriteTimeout=20000;req.AllowAutoRedirect=false;
   if(token!=null)req.Headers[HttpRequestHeader.Authorization]="Bearer "+token;
   req.Accept=raw?"application/vnd.github.raw+json":"application/vnd.github+json";
   if(body!=null){req.Method=token==null||route=="user/repos"?"POST":"PUT";var b=Encoding.UTF8.GetBytes(body);req.ContentType="application/json";req.ContentLength=b.Length;using(var stream=req.GetRequestStream())stream.Write(b,0,b.Length);}

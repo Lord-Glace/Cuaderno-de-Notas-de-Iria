@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -66,9 +66,34 @@ partial class Notes {
    try{File.Move(temp,file);}catch{File.Move(previous,file);throw;}
   }finally{try{if(File.Exists(temp))File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
  }
+ static void RemovePreviousBuilds(string executable){
+  try{
+   var current=typeof(Notes).Assembly.GetName().Version;
+   if(!File.Exists(executable)||Path.GetExtension(executable).ToLowerInvariant()!=".exe")return;
+   var info=System.Diagnostics.FileVersionInfo.GetVersionInfo(executable);
+   if(info.FileVersion!=current.ToString()||info.ProductName!="Cuaderno de Notas de Iria")return;
+   string prefix=Path.GetFileName(executable)+".";
+   foreach(string path in Directory.EnumerateFiles(Path.GetDirectoryName(executable),"*.old")){
+    string name=Path.GetFileName(path);
+    Guid id;
+    if(name.Length!=prefix.Length+36||!name.StartsWith(prefix,StringComparison.OrdinalIgnoreCase)||
+       !name.EndsWith(".old",StringComparison.OrdinalIgnoreCase)||
+       !Guid.TryParseExact(name.Substring(prefix.Length,32),"N",out id))continue;
+    try{
+     if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)continue;
+     var old=System.Diagnostics.FileVersionInfo.GetVersionInfo(path);
+     Version version;
+     if(old.ProductName!=info.ProductName||!Version.TryParse(old.FileVersion,out version)||version>=current)continue;
+     File.Delete(path);
+    }catch(Exception){ /* A locked backup can be retried on the next launch. */ }
+   }
+  }catch(Exception){ /* Cleanup must never prevent startup or update checks. */ }
+ }
  async void CheckUpdates(){
  bool accepted=false,installing=false;
  try{
+ string running=Application.ExecutablePath;
+ await Task.Run(()=>RemovePreviousBuilds(running));
  await Task.Delay(3200);if(IsDisposed||!Visible)return;
  ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
  var manifest=await Task.Run(()=>Encoding.ASCII.GetString(FetchRelease(".release")));
