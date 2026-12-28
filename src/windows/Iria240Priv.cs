@@ -8,7 +8,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
-[assembly: System.Reflection.AssemblyVersion("2.3.0.0")][assembly: System.Reflection.AssemblyFileVersion("2.3.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
+[assembly: System.Reflection.AssemblyVersion("2.4.0.0")][assembly: System.Reflection.AssemblyFileVersion("2.4.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
  public string title; public bool directTen;
  public string[] cols,weights;
  public string[][] rows,notes;
@@ -848,6 +848,7 @@ partial class Notes:Form {
  }
  void Localize(){
  language=order[lang.SelectedIndex];
+ UpdateCaption();
  lang.AccessibleName=T("Idioma");
  labels[4]=T("Calendario");labels[3]=T("Nota final");summary.Columns[0].HeaderText=T("Alumno");summary.Columns[4].HeaderText=T("Nota final / 10");summary.Columns[5].HeaderText=GradeTitle();
  Text=T("Cuaderno de Notas de Iria");
@@ -928,7 +929,8 @@ partial class Notes:Form {
  var footer=new Panel{Dock=DockStyle.Bottom,Height=36};
  status.Dock=DockStyle.Fill;syncButton.Dock=DockStyle.Right;
  syncButton.Click+=(o,e)=>SyncPanel();
- footer.Controls.AddRange(new Control[]{status,syncButton});
+ updateButton.Click+=(o,e)=>CheckUpdates(true);
+ footer.Controls.AddRange(new Control[]{status,updateButton,new Panel{Width=6,Dock=DockStyle.Right},syncButton});
  Controls.AddRange(new Control[]{g,summary,agenda,bottom,footer,top});
  mode.DropDownStyle=ComboBoxStyle.DropDownList;mode.FlatStyle=FlatStyle.Flat;mode.SetBounds(top.Width-194,9,90,32);mode.Anchor=AnchorStyles.Top|AnchorStyles.Right;
  lang.DropDownStyle=ComboBoxStyle.DropDownList;lang.FlatStyle=FlatStyle.Flat;lang.Items.AddRange(new object[]{"Galego","Euskara","Català","Español"});

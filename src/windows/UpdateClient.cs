@@ -129,31 +129,63 @@ partial class Notes {
    Notice(Loc("Non se puido cambiar o nome do ficheiro no escritorio. Comproba se xa existe outro co mesmo nome.","No se pudo renombrar el archivo del escritorio. Comprueba si ya existe otro con ese nombre.","Ezin izan da mahaigaineko fitxategiaren izena aldatu. Egiaztatu izen bereko beste bat dagoen.","No s’ha pogut canviar el nom del fitxer de l’escriptori. Comprova si ja n’hi ha un amb aquest nom."));
   }
  }
- async void CheckUpdates(){
+ readonly Button updateButton=new Button{Width=218,Dock=DockStyle.Right};
+ bool checkingUpdate,manualRequested,restartPending;
+ void UpdateCaption(){
+  updateButton.Text=checkingUpdate?Loc("Comprobando…","Comprobando…","Egiaztatzen…","Comprovant…"):
+   Loc("Buscar actualizacións","Buscar actualizaciones","Bilatu eguneratzeak","Cerca actualitzacions");
+ }
+ static string VisibleVersion(Version v){return v.Build==0&&v.Revision==0?v.ToString(2):v.ToString();}
+ async void CheckUpdates(bool manual=false){
+ if(!manual){
+  lock(updateLock){RemovePreviousBuilds(installedPath);}
+  await Task.Delay(3200);
+  if(IsDisposed||!Visible||manualRequested)return;
+ }else manualRequested=true;
+ if(checkingUpdate)return;
+ if(restartPending){
+  Notice(Loc("Pecha e abre o programa para completar a actualización.","Cierra y abre el programa para completar la actualización.","Itxi eta ireki programa eguneratzea osatzeko.","Tanca i obre el programa per completar l’actualització."));return;
+ }
+ checkingUpdate=true;updateButton.Enabled=false;UpdateCaption();
+ string current=VisibleVersion(typeof(Notes).Assembly.GetName().Version);
+ string label=Loc("Versión instalada","Versión instalada","Instalatutako bertsioa","Versió instal·lada")+" "+current;
+
  bool accepted=false,installing=false;
  try{
- lock(updateLock){RemovePreviousBuilds(installedPath);}
- await Task.Delay(3200);if(IsDisposed||!Visible)return;
+
  ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
- var manifest=await Task.Run(()=>Encoding.ASCII.GetString(FetchRelease(".release")));
+ var manifest=await Task.Run(()=>Encoding.ASCII.GetString(FetchRelease(".release",manual?"?check="+DateTime.UtcNow.Ticks:"")));
  Version v;
- if(!VerifyRelease(manifest,null,out v)||v<=typeof(Notes).Assembly.GetName().Version||IsDisposed||!Visible||!Enabled)return;
- if(!Ask(Loc("Hai unha nova versión. Queres instalala?","Hay una versión nueva. ¿Quieres instalarla?","Bertsio berria dago. Instalatu nahi duzu?","Hi ha una versió nova. Vols instal·lar-la?")+"   "+v))return;
+ if(IsDisposed||!Visible||!Enabled)return;
+ if(!VerifyRelease(manifest,null,out v))throw new InvalidDataException();
+ if(v<=typeof(Notes).Assembly.GetName().Version){
+  if(manual)Notice(label+"\n"+Loc("O programa está ao día.","El programa está al día.","Programa eguneratuta dago.","El programa està al dia."));
+  return;
+ }
+ if(!Ask(label+"\n"+Loc("Hai unha nova versión. Queres instalala?","Hay una versión nueva. ¿Quieres instalarla?","Bertsio berria dago. Instalatu nahi duzu?","Hi ha una versió nova. Vols instal·lar-la?")+"   "+VisibleVersion(v)))return;
  accepted=true;
  byte[] bytes=await Task.Run(()=>DownloadVerified(manifest));
  if(IsDisposed||!Visible)return;
  installing=true;
  await Task.Run(()=>{lock(updateLock){InstallVerified(installedPath,bytes,manifest);}});
  if(IsDisposed)return;
+ restartPending=true;
  Notice(Loc("Actualización instalada. Pecha e volve abrir o programa.","Actualización instalada. Cierra y vuelve a abrir el programa.","Eguneratzea instalatu da. Itxi eta ireki berriro programa.","Actualització instal·lada. Tanca i torna a obrir el programa."));
  }catch(Exception ex){
-  if(!accepted||IsDisposed)return;
+  if(IsDisposed)return;
+ if(!accepted){
+  if(manual)Notice(label+"\n"+Loc("Non se puido comprobar se hai actualizacións. Téntao máis tarde.","No se pudo comprobar si hay actualizaciones. Inténtalo más tarde.","Ezin izan da egiaztatu eguneratzerik dagoen. Saiatu geroago.","No s’ha pogut comprovar si hi ha actualitzacions. Torna-ho a provar més tard."));
+  return;
+ }
   string message;
   if(ex is InvalidDataException)message=Loc("A descarga non coincide coa firma. Téntao máis tarde.","La descarga no coincide con la firma. Inténtalo más tarde.","Deskarga ez dator bat sinadurarekin. Saiatu geroago.","La descàrrega no coincideix amb la signatura. Torna-ho a provar més tard.");
   else if(!installing)message=Loc("Fallou a descarga. Comproba a conexión.","Falló la descarga. Comprueba la conexión.","Deskargak huts egin du. Egiaztatu konexioa.","Ha fallat la descàrrega. Comprova la connexió.");
   else if(ex is UnauthorizedAccessException)message=Loc("Sen permiso para actualizar nesta carpeta.","Sin permiso para actualizar en esta carpeta.","Ez dago karpeta honetan eguneratzeko baimenik.","Sense permís per actualitzar en aquesta carpeta.");
   else message=Loc("Non se puido substituír o programa. Pecha as outras copias e téntao de novo.","No se pudo sustituir el programa. Cierra las otras copias y vuelve a intentarlo.","Ezin izan da programa ordeztu. Itxi beste kopiak eta saiatu berriro.","No s’ha pogut substituir el programa. Tanca les altres còpies i torna-ho a provar.");
   Notice(message+" (0x"+ex.HResult.ToString("X8")+")");
+ }finally{
+  checkingUpdate=false;
+  if(!IsDisposed){updateButton.Enabled=true;UpdateCaption();}
  }
  }
 }
