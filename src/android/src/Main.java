@@ -43,6 +43,10 @@ public class Main extends Activity {
  }
  public void onBackPressed(){w.evaluateJavascript("back()",v->{if(!"true".equals(v))moveTaskToBack(true);});}
  void result(String kind,String data,String rev){runOnUiThread(()->{if(!isDestroyed())w.evaluateJavascript("receive("+JSONObject.quote(kind)+","+JSONObject.quote(data)+","+JSONObject.quote(rev)+")",null);});}
+ void syncResult(boolean auto,String kind,String data,String rev){
+  if(!auto){result(kind,data,rev);return;}
+  runOnUiThread(()->{if(!isDestroyed())w.evaluateJavascript("autoResult("+JSONObject.quote(kind)+","+JSONObject.quote(data)+","+JSONObject.quote(rev)+")",null);});
+ }
  void error(Exception e){result("error",e instanceof Cloud.HttpError?"HTTP "+((Cloud.HttpError)e).status:e instanceof java.security.GeneralSecurityException?"key":"", "");}
  String secret(String key,String value)throws Exception{return Cloud.secret(this,"iria."+key,value);}
  boolean returnInstall=false;
@@ -58,10 +62,10 @@ public class Main extends Activity {
  startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Update.URI,Update.APK).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
  }catch(Exception e){returnInstall=false;info("error");}
  }
- protected void onResume(){super.onResume();if(returnInstall){returnInstall=false;if(getPackageManager().canRequestPackageInstalls())install();}}
+ protected void onResume(){super.onResume();if(w!=null)w.evaluateJavascript("if(typeof soon==='function')soon(800)",null);if(returnInstall){returnInstall=false;if(getPackageManager().canRequestPackageInstalls())install();}}
  final Runnable protect=()->getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
  protected void onPause(){
- if(w!=null)w.removeCallbacks(protect);
+ if(w!=null){w.removeCallbacks(protect);w.evaluateJavascript("if(typeof leaveSync==='function')leaveSync()",null);}
  protect.run();super.onPause();
  }
 
@@ -133,6 +137,7 @@ public class Main extends Activity {
  try{startActivityForResult(i,42);}catch(Exception e){error(e);}
  });}
  @JavascriptInterface public void sync(String op,String token,String pw,String body,String base){
+ boolean auto=op.equals("auto");
  worker.execute(()->{try{
  String t=token.isEmpty()?secret("token",null):token.trim();
  if(t.isEmpty())throw new IOException();
@@ -144,33 +149,34 @@ public class Main extends Activity {
  try{repo=Cloud.github(Cloud.ROOT+"repos/"+name,t);}
  catch(Cloud.HttpError e){
  if(e.status!=404)throw e;
- if(op.equals("connect")){result("missing",login,"");return;}
+ if(op.equals("connect")){syncResult(auto,"missing",login,"");return;}
  if(!op.equals("create")||(!base.isEmpty()&&!login.equals(base)))throw e;
  JSONObject init=new JSONObject().put("name","Cuaderno-Data").put("private",true).put("auto_init",true);
  repo=new JSONObject(Cloud.text(Cloud.request(Cloud.ROOT+"user/repos",t,init.toString(),false)));
  }
- if(!repo.getBoolean("private")||repo.getBoolean("fork")||!repo.getString("full_name").equalsIgnoreCase(name)||repo.getJSONObject("owner").getLong("id")!=user.getLong("id")){result("error","private","");return;}
+ if(!repo.getBoolean("private")||repo.getBoolean("fork")||!repo.getString("full_name").equalsIgnoreCase(name)||repo.getJSONObject("owner").getLong("id")!=user.getLong("id")){syncResult(auto,"error","private","");return;}
  String api=Cloud.ROOT+"repositories/"+repo.getLong("id");
  String file=api+"/contents/cuaderno.curuxa";
- if(op.equals("create")){result("created",login,"");return;}
- if(op.equals("connect")){secret("syncKey","");secret("token",t);getSharedPreferences("account",0).edit().putString("login",login).commit();result("connected",login,"");return;}
+ if(op.equals("create")){syncResult(auto,"created",login,"");return;}
+ if(op.equals("connect")){secret("syncKey","");secret("token",t);getSharedPreferences("account",0).edit().putString("login",login).commit();syncResult(auto,"connected",login,"");return;}
  if(!login.equals(getSharedPreferences("account",0).getString("login","")))throw new IOException();
  JSONObject meta=null;
  try{meta=Cloud.github(file,t);}catch(Cloud.HttpError e){if(e.status!=404)throw e;}
  String sha=meta==null?"":meta.getString("sha");
  if(!sha.isEmpty()&&!sha.matches("[0-9a-f]{40,64}"))throw new IOException();
- if(!op.equals("sync")&&!op.equals("remember"))throw new IOException();
+ if(!auto&&!op.equals("sync")&&!op.equals("remember"))throw new IOException();
  String password=pw.isEmpty()?secret("syncKey",null):pw;
  if(password.length()<12)throw new java.security.GeneralSecurityException();
  boolean dirty=base.startsWith("+");
  String known=base.substring(1);
- if(meta==null&&!known.isEmpty()){result("error","missingRemote","");return;}
+ if(meta==null&&!known.isEmpty()){syncResult(auto,"error","missingRemote","");return;}
+ if(auto&&!dirty&&meta!=null&&known.equals(sha)){syncResult(true,"push","",sha);return;}
  if(meta!=null){
  byte[] raw="base64".equals(meta.optString("encoding"))?Base64.getMimeDecoder().decode(meta.getString("content")):Cloud.request(api+"/git/blobs/"+sha,t,null,true);
  String remote=Cloud.text(Format.open(raw,password));
  if(op.equals("remember"))secret("syncKey",password);
- if(remote.equals(body)||(!dirty&&known.equals(sha))){result("push","",sha);return;}
- if(!known.equals(sha)){result(dirty?"conflict":"download",remote,sha);return;}
+ if(remote.equals(body)||(!dirty&&known.equals(sha))){syncResult(auto,"push","",sha);return;}
+ if(!known.equals(sha)){syncResult(auto,dirty?"conflict":"download",remote,sha);return;}
  }
  byte[] bytes=Format.encrypt(body.getBytes(UTF_8),password);
  if(bytes.length>20000000)throw new IOException();
@@ -178,8 +184,8 @@ public class Main extends Activity {
  if(meta!=null)change.put("sha",sha);
  JSONObject out=new JSONObject(Cloud.text(Cloud.request(file,t,change.toString(),false)));
  if(op.equals("remember"))secret("syncKey",password);
- result("push","",out.getJSONObject("content").getString("sha"));
- }catch(Exception e){error(e);}});
+ syncResult(auto,"push","",out.getJSONObject("content").getString("sha"));
+ }catch(Exception e){if(auto)syncResult(true,"error",e instanceof java.security.GeneralSecurityException?"key":"offline","");else error(e);}});
  }
  }
  protected void onActivityResult(int code,int status,Intent i){

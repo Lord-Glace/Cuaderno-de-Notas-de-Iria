@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Text;
 using System.Linq;
 using System.Drawing;
 using System.Windows.Forms;
@@ -7,7 +8,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
-[assembly: System.Reflection.AssemblyVersion("1.46.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.46.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria - Protegida")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
+[assembly: System.Reflection.AssemblyVersion("1.47.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.47.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria - Protegida")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
  public string title; public bool directTen;
  public string[] cols,weights;
  public string[][] rows,notes;
@@ -84,12 +85,12 @@ partial class Notes:Form {
  }
  bool backupFailed;
  void SaveLocal(){
- Write(group.file);
+ Write(group.file);ModifiedCloud();
  try{Snapshot(DateTime.Today);backupFailed=false;}
  catch{if(!backupFailed){backupFailed=true;Notice(Loc("Os cambios gardáronse, pero fallou a copia automática.","Los cambios se guardaron, pero falló la copia automática.","Aldaketak gorde dira, baina ezin izan da kopia automatikoa egin.","S’han desat els canvis, però ha fallat la còpia automàtica."));}}
  }
  public class Bundle {
- public string format,locale,theme,selected;public Dictionary<string,string> calendar;
+ public string format,locale,theme,selected;public Dictionary<string,string> calendar,reminders;
  public int tab;
  public List<Entry> items=new List<Entry>();
  }
@@ -118,7 +119,7 @@ partial class Notes:Form {
  string[] ActiveFiles(){return Directory.GetFiles(folder,"*"+Ext).Where(x=>Path.GetExtension(x).Equals(Ext,StringComparison.OrdinalIgnoreCase)).ToArray();}
  Bundle Pack(){
  if(sharedDays==null)throw new InvalidDataException();
- var b=new Bundle{format="Curuxa-1",locale=codes[language],theme=themeCodes[mode.SelectedIndex],calendar=new Dictionary<string,string>(sharedDays),tab=term};
+ var b=new Bundle{format="Curuxa-1",locale=codes[language],theme=themeCodes[mode.SelectedIndex],calendar=new Dictionary<string,string>(sharedDays),reminders=alarmTimes.Where(x=>sharedDays.ContainsKey(x.Key)).ToDictionary(x=>x.Key,x=>x.Value),tab=term};
  var map=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
  foreach(string file in ActiveFiles()){
  string key=Path.GetFileNameWithoutExtension(file),id=Guid.NewGuid().ToString("N");map.Add(key,id);
@@ -188,7 +189,7 @@ partial class Notes:Form {
  }}
  string Pending(){return Path.Combine(folder,".curuxa-pending");}
  string[] Managed(string root){
- return Directory.GetFiles(root).Where(x=>Path.GetExtension(x).Equals(Ext,StringComparison.OrdinalIgnoreCase)||new[]{"idioma.txt","tema.txt","vista.txt",AgendaName}.Contains(Path.GetFileName(x))).ToArray();
+ return Directory.GetFiles(root).Where(x=>Path.GetExtension(x).Equals(Ext,StringComparison.OrdinalIgnoreCase)||new[]{"idioma.txt","tema.txt","vista.txt",AgendaName,AlarmFile}.Contains(Path.GetFileName(x))).ToArray();
  }
  void MoveData(string src,string dest){
  foreach(var f in Managed(src))File.Move(f,Path.Combine(dest,Path.GetFileName(f)));
@@ -216,6 +217,8 @@ partial class Notes:Form {
  Directory.CreateDirectory(incoming);Directory.CreateDirectory(Path.Combine(stage,"old"));
  var incomingDays=b.calendar??MergeDays(b.items.Where(x=>x.day=="").Select(x=>x.data));
  WriteAgenda(incoming,incomingDays);
+ var incomingTimes=b.reminders??new Dictionary<string,string>();
+ vault.Save(Path.Combine(incoming,AlarmFile),Encoding.UTF8.GetBytes(json.Serialize(incomingTimes)),false);
  foreach(var e in b.items){
  if(e.day=="")e.data.calendar=null;
  string dir=e.day==""?incoming:Path.Combine(incoming,"Copias",e.id);
@@ -247,7 +250,7 @@ partial class Notes:Form {
  if(Directory.Exists(copies)&&!Directory.EnumerateFileSystemEntries(copies).Any())Directory.Delete(copies);
  Directory.Delete(Path.Combine(stage,"new"));Directory.Delete(Path.Combine(stage,"old"));Directory.Delete(stage);
  }catch{}
- sharedDays=incomingDays;calendarHistory=new History();groups.Items.Clear();histories.Clear();group=null;dirty=false;
+ alarmTimes=incomingTimes;sharedDays=incomingDays;calendarHistory=new History();groups.Items.Clear();histories.Clear();group=null;dirty=false;
  foreach(var e in b.items.Where(x=>x.day=="")){
  e.data.file=Path.Combine(folder,e.id+Ext);groups.Items.Add(e.data);
  }
@@ -256,7 +259,7 @@ partial class Notes:Form {
  ActivateGroup(b.items.First(x=>x.id==b.selected&&x.day=="").data);Switch(b.tab);
  try{Remember();}catch{}
  status.Text=Loc("Caderno importado","Cuaderno importado","Koadernoa inportatu da","Quadern importat");
- Notice(Loc("Copia anterior gardada en","Copia anterior guardada en","Aurreko kopia hemen gorde da","Còpia anterior desada a")+"\n"+backup);
+ ModifiedCloud();if(!applying)Notice(Loc("Copia anterior gardada en","Copia anterior guardada en","Aurreko kopia hemen gorde da","Còpia anterior desada a")+"\n"+backup);
  }
  void ImportAll(){
  if(!Flush())return;
@@ -725,6 +728,8 @@ partial class Notes:Form {
  agenda.Controls.AddRange(new Control[]{table,header});
  Disposed+=(o,e)=>dayTip.Dispose();
  }
+ const string AlarmFile="avisos.dat";
+ Dictionary<string,string> alarmTimes=new Dictionary<string,string>();
  const string AgendaName="calendario.dat";
  Dictionary<string,string> sharedDays;
  History calendarHistory=new History();
@@ -754,6 +759,7 @@ partial class Notes:Form {
  if(sharedDays!=null)return;
  string file=Path.Combine(folder,AgendaName);
  try{
+ if(File.Exists(Path.Combine(folder,AlarmFile)))alarmTimes=ReadAgenda(Path.Combine(folder,AlarmFile));
  if(File.Exists(file))sharedDays=ReadAgenda(file);
  else{
  var merged=MergeDays(groups.Items.Cast<GroupData>());
@@ -766,7 +772,7 @@ partial class Notes:Form {
  bool CommitDays(Dictionary<string,string> updated){
  try{WriteAgenda(folder,updated);}
  catch{Notice(Loc("Non se puido gardar a anotación.","No se pudo guardar la anotación.","Ezin izan da oharra gorde.","No s’ha pogut desar l’anotació."));return false;}
- sharedDays=updated;RefreshAgenda();status.Text=AgendaStatus();return true;
+ sharedDays=updated;ModifiedCloud();RefreshAgenda();status.Text=AgendaStatus();return true;
  }
  void SaveDay(DateTime date,string value){
  if(sharedDays==null)return;
@@ -919,7 +925,11 @@ partial class Notes:Form {
  foreach(string caption in new[]{T("Alumno"),labels[0],labels[1],labels[2],T("Nota final / 10")})summary.Columns.Add("c"+summary.ColumnCount,caption);
  summary.Columns.Add("grade",GradeTitle());summary.Columns[5].FillWeight=115;summary.Columns[0].FillWeight=155;summary.Columns[0].DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleLeft;
  summary.Columns[4].DefaultCellStyle.BackColor=mint;summary.Columns[4].DefaultCellStyle.Font=new Font(Font,FontStyle.Bold);
- Controls.AddRange(new Control[]{g,summary,agenda,bottom,status,top});
+ var footer=new Panel{Dock=DockStyle.Bottom,Height=36};
+ status.Dock=DockStyle.Fill;syncButton.Dock=DockStyle.Right;
+ syncButton.Click+=(o,e)=>SyncPanel();
+ footer.Controls.AddRange(new Control[]{status,syncButton});
+ Controls.AddRange(new Control[]{g,summary,agenda,bottom,footer,top});
  mode.DropDownStyle=ComboBoxStyle.DropDownList;mode.FlatStyle=FlatStyle.Flat;mode.SetBounds(top.Width-194,9,90,32);mode.Anchor=AnchorStyles.Top|AnchorStyles.Right;
  lang.DropDownStyle=ComboBoxStyle.DropDownList;lang.FlatStyle=FlatStyle.Flat;lang.Items.AddRange(new object[]{"Galego","Euskara","Català","Español"});
  lang.AccessibleName=T("Idioma");lang.SetBounds(top.Width-98,9,98,32);lang.Anchor=AnchorStyles.Top|AnchorStyles.Right;
@@ -942,8 +952,8 @@ partial class Notes:Form {
  };
  g.CurrentCellDirtyStateChanged+=(o,e)=>{if(g.IsCurrentCellDirty&&g.CurrentCell is DataGridViewCheckBoxCell)g.CommitEdit(DataGridViewDataErrorContexts.Commit);};
  g.CellValueChanged+=(o,e)=>Changed();title.TextChanged+=(o,e)=>Changed();
- NoteEvents(g);NoteEvents(summary);Shown+=(o,e)=>{ResumeView();if(!test)CheckUpdates();};
- FormClosing+=(o,e)=>{g.EndEdit();if(dirty&&!Auto()&&!Ask(T("No se pudo guardar. ¿Salir sin guardar?")))e.Cancel=true;if(!e.Cancel)try{Remember();}catch{};};
+ NoteEvents(g);NoteEvents(summary);Shown+=(o,e)=>{ResumeView();if(!test){StartSync();CheckUpdates();}};
+ FormClosing+=(o,e)=>{g.EndEdit();if(dirty&&!Auto()&&!Ask(T("No se pudo guardar. ¿Salir sin guardar?")))e.Cancel=true;if(!e.Cancel&&WaitForSync()){e.Cancel=true;return;}if(!e.Cancel)try{Remember();}catch{};};
  folder=test?Path.GetFullPath("work/test-"+Guid.NewGuid()):Path.Combine(Path.GetDirectoryName(path),"Grupos");
  if(!test){
  try{PreparePrivateFolder();}catch{MessageBox.Show("No se pudo preparar la carpeta protegida. Los originales se conservan.",Text);return;}
@@ -958,14 +968,14 @@ partial class Notes:Form {
  if(lang.SelectedIndex<0||order[lang.SelectedIndex]==language)return;
  if(!Flush()){lang.SelectedIndex=Array.IndexOf(order,language);return;}
  Localize();
- try{File.WriteAllText(languageFile,codes[language]);}catch{status.Text=language==0?"Non se puido gardar o idioma.":T("No se pudo guardar el idioma.");}
+ try{File.WriteAllText(languageFile,codes[language]);ModifiedCloud();}catch{status.Text=language==0?"Non se puido gardar o idioma.":T("No se pudo guardar el idioma.");}
  };
  string pref=Path.Combine(folder,"tema.txt");
  try{if(File.Exists(pref))mode.SelectedIndex=Math.Max(0,Array.IndexOf(themeCodes,File.ReadAllText(pref).Trim()));}catch{}
  Theme();
  mode.SelectedIndexChanged+=(o,e)=>{if(translatingTheme||mode.SelectedIndex<0)return;
  g.EndEdit();Theme();
- try{File.WriteAllText(pref,themeCodes[mode.SelectedIndex]);}catch{status.Text=T("No se pudo guardar la preferencia de color.");}
+ try{File.WriteAllText(pref,themeCodes[mode.SelectedIndex]);ModifiedCloud();}catch{status.Text=T("No se pudo guardar la preferencia de color.");}
  };
  if(test){path=Path.Combine(folder,"actual.json");return;}
  try{StartVault();}catch{Notice(L("Non se puido abrir o caderno. Comproba que non estea aberto e que teñas acceso aos ficheiros.","No se pudo abrir el cuaderno. Comprueba que no esté abierto y que tengas acceso a los archivos.","Ezin izan da koadernoa ireki. Egiaztatu itxita dagoela eta fitxategiak erabil ditzakezula.","No s’ha pogut obrir el quadern. Comprova que estigui tancat i que tinguis accés als fitxers."));}
@@ -1204,7 +1214,7 @@ var dni=new TextBox{Left=24,Top=312,Width=460,MaxLength=20,Visible=create,TabInd
  if(dirty){Notice(T("No se pudo guardar un grupo vacío. El grupo original se conserva."));return;}
  }
  var next=groups.Items.Cast<GroupData>().First(x=>x!=selected);
- File.Delete(file);
+ File.Delete(file);ModifiedCloud();
  histories.Remove(selected);groups.Items.Remove(selected);ActivateGroup(next);
  status.Text=T("Grupo eliminado   ·   Grupo activo: ")+next.name;
  }

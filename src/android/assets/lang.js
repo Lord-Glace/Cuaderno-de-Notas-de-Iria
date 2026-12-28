@@ -129,3 +129,11 @@ Object.assign(words,{
 'Escribe una nota y elige una hora':['Escribe unha nota e escolle unha hora','Idatzi oharra eta aukeratu ordua','Escriu una nota i tria una hora'],
 'Elige una hora futura':['Escolle unha hora futura','Aukeratu geroagoko ordu bat','Tria una hora futura']
 })
+
+Object.assign(words,{
+'Recordar y sincronizar automáticamente':['Lembrar e sincronizar automaticamente','Gogoratu eta automatikoki sinkronizatu','Recorda i sincronitza automàticament'],
+'Automática activa':['Automática activa','Automatikoa aktibatuta','Automàtica activa'],
+'Sincronización':['Sincronización','Sinkronizazioa','Sincronització'],
+'Sincronizando…':['Sincronizando…','Sinkronizatzen…','Sincronitzant…'],
+'Revisar cambios':['Revisar cambios','Berrikusi aldaketak','Revisa els canvis']
+})
