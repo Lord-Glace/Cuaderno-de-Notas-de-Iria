@@ -9,7 +9,7 @@ Solo se distribuye la versión cifrada. Los nombres anteriores de los archivos s
 | Plataforma | Versión | Descarga |
 | --- | --- | --- |
 | Android 8 o posterior | 1.10 | [Cuaderno de notas de Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Cuaderno%20de%20notas%20de%20Iria.apk) |
-| Windows | 1.50 | [Cuaderno de notas de Iria.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Cuaderno%20de%20notas%20de%20Iria.exe) |
+| Windows | 1.51 | [Cuaderno de notas de Iria.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Cuaderno%20de%20notas%20de%20Iria.exe) |
 
 ## Actualizaciones
 
@@ -17,6 +17,10 @@ Instala primero la versión correspondiente a tu dispositivo. Las versiones ante
 
 - **Android** busca nuevas versiones al abrir la aplicación. También puedes pulsar **Archivo → Iria · Android → Buscar actualizaciones**. Comprueba el paquete, la versión y la firma antes de abrir el instalador del sistema. Android puede solicitar permiso para instalar aplicaciones desde esta fuente.
 - **Windows** consulta al iniciar la versión disponible. Si aceptas, comprueba la firma del manifiesto y el hash del ejecutable. Cierra y vuelve a abrir la aplicación para aplicar la actualización. Utiliza una carpeta con permisos de escritura.
+
+## Recuperación en Windows
+
+Desde la versión 1.51, recuperar la contraseña local requiere el DNI registrado y la confirmación de Windows Hello en la misma cuenta de Windows. Sin Hello disponible, usa la contraseña habitual. La recuperación no utiliza GitHub ni recupera la contraseña de sincronización. Actualiza todos los equipos. Las versiones anteriores conservan el procedimiento antiguo y el formato de recuperación no ha cambiado.
 
 ## Desbloqueo en Android
 
@@ -30,7 +34,7 @@ En Calendario, toca un día, escribe la anotación y marca **Notificar** para el
 
 La consulta de actualizaciones funciona sin iniciar sesión. Este repositorio distribuye el programa. Nunca publiques aquí cuadernos, copias, credenciales ni datos del alumnado.
 
-Android 1.10 y Windows 1.50 sincronizan el cuaderno completo cifrado en el repositorio privado **Cuaderno-Data** de tu cuenta. Usa **Entrar con GitHub**. La primera vez, crea Cuaderno-Data como privado si aún no existe e [instala la aplicación](https://github.com/apps/cuaderno-de-notas-de-iria/installations/new) solo en ese repositorio. Introduce el código temporal en github.com/login/device y vuelve al cuaderno. Conecta primero el dispositivo con los datos más recientes. Usa la misma cuenta y contraseña de sincronización en ambos. Espera a que aparezca **Sincronizado** antes de cambiar de dispositivo. Si ambos han cambiado, elige qué versión conservar. No se mezclan las notas automáticamente.
+Android 1.10 y Windows 1.51 sincronizan el cuaderno completo cifrado en el repositorio privado **Cuaderno-Data** de tu cuenta. Usa **Entrar con GitHub**. La primera vez, crea Cuaderno-Data como privado si aún no existe e [instala la aplicación](https://github.com/apps/cuaderno-de-notas-de-iria/installations/new) solo en ese repositorio. Introduce el código temporal en github.com/login/device y vuelve al cuaderno. Conecta primero el dispositivo con los datos más recientes. Usa la misma cuenta y contraseña de sincronización en ambos. Espera a que aparezca **Sincronizado** antes de cambiar de dispositivo. Si ambos han cambiado, elige qué versión conservar. No se mezclan las notas automáticamente.
 
 [Guía de Android](Guia-Android.txt)
 

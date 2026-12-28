@@ -8,7 +8,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
-[assembly: System.Reflection.AssemblyVersion("1.50.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.50.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
+[assembly: System.Reflection.AssemblyVersion("1.51.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.51.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
  public string title; public bool directTen;
  public string[] cols,weights;
  public string[][] rows,notes;
@@ -1018,7 +1018,7 @@ partial class Notes:Form {
 
  string RecoveryForm(){
  using(var f=new Form{Text=RecoveryTitle(),Icon=Icon,Font=Font,BackColor=BackColor,ForeColor=ink,StartPosition=FormStartPosition.CenterScreen,ClientSize=new Size(525,254),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false}){
- var hint=new Label{Left=22,Top=18,Width=480,Height=55,Text=L("Introduce o DNI que usaches ao crear o contrasinal.","Introduce el DNI que usaste al crear la contraseña.","Idatzi pasahitza sortzean erabili zenuen NANa.","Introdueix el DNI que vas fer servir en crear la contrasenya.")};
+ var hint=new Label{Left=22,Top=18,Width=480,Height=55,Text=L("Introduce o DNI e confirma a túa identidade con Windows Hello.","Introduce el DNI y confirma tu identidad con Windows Hello.","Idatzi NANa eta berretsi zure identitatea Windows Hello erabiliz.","Introdueix el DNI i confirma la teva identitat amb Windows Hello.")};
  var caption=new Label{Left=22,Top=76,Width=475,Text=IdLabel()};
  var field=new TextBox{Left=22,Top=101,Width=481,TabIndex=0,BackColor=surface,ForeColor=ink,MaxLength=20};
  var saved=new CheckBox{Top=140,Left=22,Width=480,Visible=false,TabIndex=1};
@@ -1026,11 +1026,24 @@ partial class Notes:Form {
  var cancel=new Button{Left=214,Top=195,Width=135,Height=40,Text=T("Cancelar"),DialogResult=DialogResult.Cancel,TabIndex=3};
  var ok=new Button{Left=359,Top=195,Width=144,Height=40,Text=T("Aceptar"),Tag=true,TabIndex=2};
  string recovered=null;
- ok.Click+=(o,e)=>{
+ bool checking=false;
+ ok.Click+=async (o,e)=>{
+ if(checking)return;
  if(recovered!=null){f.DialogResult=DialogResult.OK;return;}
-
  if(!ValidId(field.Text)){error.Text=BadId();return;}
- try{recovered=Unwrap(field.Text);}
+ string id=field.Text;
+ checking=true;ok.Enabled=false;field.ReadOnly=true;error.Text="";
+ int verified=-1;
+ try{verified=await Hello.Verify(f.Handle,"Cuaderno de Notas de Iria · "+RecoveryTitle());}
+ catch(Exception){verified=-1;}
+ if(f.IsDisposed||!f.Visible)return;
+ checking=false;ok.Enabled=true;field.ReadOnly=false;
+ if(verified!=1){
+ error.Text=verified<0?L("Windows Hello non está dispoñible. Configúrao ou usa o contrasinal habitual.","Windows Hello no está disponible. Configúralo o usa tu contraseña habitual.","Windows Hello ez dago erabilgarri. Konfiguratu edo erabili ohiko pasahitza.","Windows Hello no està disponible. Configura’l o fes servir la contrasenya habitual."):
+ L("Non se confirmou a identidade. Téntao de novo.","No se confirmó la identidad. Vuelve a intentarlo.","Ezin izan da identitatea egiaztatu. Saiatu berriro.","No s’ha confirmat la identitat. Torna-ho a provar.");
+ return;
+ }
+ try{recovered=Unwrap(id);}
  catch{error.Text=L("Comproba o DNI e a conta de Windows.","Comprueba el DNI y la cuenta de Windows.","Egiaztatu NANa eta Windows kontua.","Comprova el DNI i el compte de Windows.");return;}
  field.ReadOnly=true;field.UseSystemPasswordChar=true;field.Text=recovered;error.Visible=false;
  caption.Text=L("Contrasinal","Contraseña","Pasahitza","Contrasenya");
@@ -1048,10 +1061,10 @@ partial class Notes:Form {
  var heading=new Label{Left=22,Top=18,Width=466,Height=41,Font=new Font(Font.FontFamily,15,FontStyle.Bold),ForeColor=accent,
  Text=create?L("Crea o teu contrasinal","Crea tu contraseña","Sortu pasahitza","Crea la contrasenya"):foreign?L("Contrasinal da copia","Contraseña de la copia","Kopiaren pasahitza","Contrasenya de la còpia"):L("Abre o caderno","Abre el cuaderno","Ireki koadernoa","Obre el quadern")};
  var hint=new Label{Left=23,Top=64,Width=462,Height=create?83:50,Text=create?
- L("Usa polo menos 12 caracteres. Nesta conta de Windows, quen coñeza o teu DNI poderá ver o contrasinal.",
- "Usa al menos 12 caracteres. En esta cuenta de Windows, quien conozca tu DNI podrá ver la contraseña.",
- "Erabili gutxienez 12 karaktere. Windows kontu honetan, zure NANa dakienak pasahitza ikusi ahal izango du.",
- "Fes servir almenys 12 caràcters. En aquest compte de Windows, qui conegui el teu DNI podrà veure la contrasenya."):
+ L("Usa polo menos 12 caracteres. Para recuperar o contrasinal nesta conta precisas o DNI e Windows Hello.",
+ "Usa al menos 12 caracteres. Para recuperar la contraseña en esta cuenta necesitas tu DNI y Windows Hello.",
+ "Erabili gutxienez 12 karaktere. Kontu honetan pasahitza berreskuratzeko NANa eta Windows Hello behar dituzu.",
+ "Fes servir almenys 12 caràcters. Per recuperar la contrasenya en aquest compte calen el DNI i Windows Hello."):
  foreign?L("Introduce o contrasinal co que se gardou a copia.","Introduce la contraseña con la que se guardó la copia.","Sartu kopia gordetzeko erabilitako pasahitza.","Introdueix la contrasenya amb què es va desar la còpia."):
  L("Introduce o contrasinal para acceder ás notas.","Introduce tu contraseña para acceder a las notas.","Sartu pasahitza notak ikusteko.","Introdueix la contrasenya per accedir a les notes.")};
  int y=create?150:111;
@@ -1657,15 +1670,3 @@ var dni=new TextBox{Left=24,Top=312,Width=460,MaxLength=20,Visible=create,TabInd
  [STAThread] static void Main(string[] args){
  Application.EnableVisualStyles();
  using(var app=new Notes(false)){if(app.ready)Application.Run(app);}}}
-
-
-
-
-
-
-
-
-
-
-
-
