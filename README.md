@@ -8,8 +8,8 @@ Solo se distribuye la versión cifrada. Los nombres anteriores de los archivos s
 
 | Plataforma | Versión | Descarga |
 | --- | --- | --- |
-| Android 8 o posterior | 1.10 | [Cuaderno de notas de Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Cuaderno%20de%20notas%20de%20Iria.apk) |
-| Windows | 1.54 | [Cuaderno de notas de Iria.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Cuaderno%20de%20notas%20de%20Iria.exe) |
+| Android 8 o posterior | 2.0 | [Cuaderno de notas de Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Cuaderno%20de%20notas%20de%20Iria.apk) |
+| Windows | 2.0 | [Cuaderno de notas de Iria.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Cuaderno%20de%20notas%20de%20Iria.exe) |
 
 ## Actualizaciones
 
@@ -34,7 +34,7 @@ En Calendario, toca un día, escribe la anotación y marca **Notificar** para el
 
 La consulta de actualizaciones funciona sin iniciar sesión. Este repositorio distribuye el programa. Nunca publiques aquí cuadernos, copias, credenciales ni datos del alumnado.
 
-Android 1.10 y Windows 1.54 sincronizan el cuaderno completo cifrado en el repositorio privado **Cuaderno-Data** de tu cuenta. Usa **Entrar con GitHub**. La primera vez, crea Cuaderno-Data como privado si aún no existe e [instala la aplicación](https://github.com/apps/cuaderno-de-notas-de-iria/installations/new) solo en ese repositorio. Introduce el código temporal en github.com/login/device y vuelve al cuaderno. Conecta primero el dispositivo con los datos más recientes. Usa la misma cuenta y contraseña de sincronización en ambos. Espera a que aparezca **Sincronizado** antes de cambiar de dispositivo. Si ambos han cambiado, elige qué versión conservar. No se mezclan las notas automáticamente.
+Android 2.0 y Windows 2.0 sincronizan el cuaderno completo cifrado en el repositorio privado **Cuaderno-Data** de tu cuenta. Usa **Entrar con GitHub**. La primera vez, crea Cuaderno-Data como privado si aún no existe e [instala la aplicación](https://github.com/apps/cuaderno-de-notas-de-iria/installations/new) solo en ese repositorio. Introduce el código temporal en github.com/login/device y vuelve al cuaderno. Conecta primero el dispositivo con los datos más recientes. Usa la misma cuenta y contraseña de sincronización en ambos. Espera a que aparezca **Sincronizado** antes de cambiar de dispositivo. Si ambos han cambiado, elige qué versión conservar. No se mezclan las notas automáticamente.
 
 [Guía de Android](Guia-Android.txt)
 

@@ -33,7 +33,7 @@ final class Cloud {
    c.setConnectTimeout(12000);c.setReadTimeout(18000);c.setUseCaches(false);
    c.setInstanceFollowRedirects(false);
    c.setRequestProperty("Accept",raw?"application/vnd.github.raw+json":"application/vnd.github+json");
-   c.setRequestProperty("User-Agent","Iria-Android/1.10");
+   c.setRequestProperty("User-Agent","Iria-Android/2.0");
    if(url.startsWith("https://github.com/login/"))c.setRequestProperty("Accept","application/json");
    if(token!=null){
     if(!url.startsWith(ROOT))throw new IOException();
