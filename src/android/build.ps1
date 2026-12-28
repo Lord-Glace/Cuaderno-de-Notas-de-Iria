@@ -1,4 +1,4 @@
-param(
+﻿param(
  [string]$Jdk=$env:JAVA_HOME,
  [string]$Tools="$env:ANDROID_HOME\build-tools\35.0.0",
  [string]$Platform="$env:ANDROID_HOME\platforms\android-35",
@@ -38,7 +38,7 @@ try{
  if(!(Test-Path $key)){
   Invoke-BuildTool "$Jdk\bin\keytool.exe" @('-genkeypair','-keystore',$key,'-storetype','PKCS12','-storepass:env','IRIA_SIGN','-alias','iria','-keyalg','RSA','-keysize','3072','-validity','10000','-dname','CN=Iria')
  }
- Invoke-BuildTool $java @('-jar',"$Tools\lib\apksigner.jar",'sign','--ks',$key,'--ks-pass','env:IRIA_SIGN','--out',"$Build\Iria.apk","$Build\aligned.apk")
+ Invoke-BuildTool $java @('-jar',"$Tools\lib\apksigner.jar",'sign','--ks',$key,'--ks-pass','env:IRIA_SIGN','--out',"$Build\Cuaderno de notas de Iria.apk","$Build\aligned.apk")
 }finally{Remove-Item Env:IRIA_SIGN -ErrorAction SilentlyContinue}
-Invoke-BuildTool $java @('-jar',"$Tools\lib\apksigner.jar",'verify','--verbose',"$Build\Iria.apk")
+Invoke-BuildTool $java @('-jar',"$Tools\lib\apksigner.jar",'verify','--verbose',"$Build\Cuaderno de notas de Iria.apk")
 

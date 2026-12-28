@@ -174,7 +174,7 @@ function files(){
  '<p class="sub">'+(linked?esc(Iria.login())+'/Cuaderno-Data · <span id="syncLabel">'+esc(syncLabel())+'</span>':t('Repositorio privado · solo para Iria'))+'</p></section>'+
  '<section><details><summary>'+t('Copias del cuaderno')+'</summary>'+btn(t('Exportar cuaderno'),"ask('book')")+btn(t('Importar cuaderno'),"ask('read')")+btn(t('Recuperar copia anterior'),'restoreAll()')+'</details></section>'+
  '<section><details><summary>'+t('Ajustes')+' · GitHub</summary>'+account+'</details></section>'+
- '<section><details><summary>Iria · Android 1.8</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
+ '<section><details><summary>Cuaderno de Notas de Iria · Android 1.9</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
 }
 function disconnect(){
  if(flight){toast(t('Sincronizando…'));return}

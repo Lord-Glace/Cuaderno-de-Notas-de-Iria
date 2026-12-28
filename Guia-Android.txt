@@ -1,4 +1,4 @@
-CUADERNO DE NOTAS DE IRIA · ANDROID 1.8
+CUADERNO DE NOTAS DE IRIA · ANDROID 1.9
 
 Primer uso
 Instala el APK en un móvil Android 8 o posterior con WebView actualizado. Al abrirlo verás la interfaz en gallego. La rueda superior permite elegir el idioma y el tema. El cuaderno funciona sin cuenta. Para enviar una captura de un problema, usa Ajustes → Permitir capturas durante 1 minuto. La protección vuelve al salir de la aplicación o cuando termina el minuto. Evita mostrar datos del alumnado. Antes de usar datos reales comprueba con el centro que puedes almacenarlos en un servicio externo.
@@ -8,7 +8,7 @@ Si ya usabas el repositorio de datos anterior, renómbralo a Cuaderno-Data en Gi
 Antes de conectar, exporta una copia cifrada en cada dispositivo. Conecta primero el que tenga las notas más recientes. Si el repositorio está vacío, el primer dispositivo enviará su cuaderno completo. Puedes crear el repositorio desde el móvil y conectar primero Windows.
 
 Entrar con GitHub sin copiar tokens
-1. En Android abre Archivo → Activar sincronización. En Windows Protegida pulsa GitHub · Conectar.
+1. En Android abre Archivo → Activar sincronización. En Windows pulsa GitHub · Conectar.
 2. Solo la primera vez en tu cuenta, si no tienes Cuaderno-Data, pulsa Crear Cuaderno-Data. Verifica el nombre, marca Private, activa Add README y confirma en GitHub. Vuelve al cuaderno.
 3. Pulsa Instalar en GitHub y elige Only select repositories. Selecciona únicamente Cuaderno-Data y confirma. Si ya instalaste la aplicación en esa cuenta, omite este paso.
 4. En cada dispositivo pulsa Entrar con GitHub, anota el código temporal y pulsa Abrir GitHub. Introduce el código en github.com/login/device y autoriza Cuaderno de Notas de Iria. No compartas el código.
@@ -17,7 +17,7 @@ Si la sesión caduca y no se puede renovar, desconecta y vuelve a entrar. Para r
 
 Alternativa avanzada con token manual
 1. En Ficheiros (Archivo), abre Ajustes · GitHub y pulsa Crear cuenta de GitHub y completa el registro en el navegador. Si ya tienes cuenta, omite este paso.
-2. Al conectar en Windows Protegida o Android, si GitHub no muestra Cuaderno-Data, la aplicación ofrece crearlo. Si ya existe, cancela y revisa el acceso del token. En Android también puedes pulsar Crear Cuaderno-Data desde Ajustes · GitHub. Genera en GitHub un token temporal de tu cuenta personal con Repository creation en Write si está disponible. Pégalo en la aplicación y pulsa Crear privado. La aplicación comprueba la cuenta y solicita crear Cuaderno-Data como repositorio privado. Revoca ese token al terminar. Si tu cuenta no ofrece ese permiso, abre https://github.com/new, selecciona tu cuenta y Private, activa Add README y crea Cuaderno-Data.
+2. Al conectar en Windows o Android, si GitHub no muestra Cuaderno-Data, la aplicación ofrece crearlo. Si ya existe, cancela y revisa el acceso del token. En Android también puedes pulsar Crear Cuaderno-Data desde Ajustes · GitHub. Genera en GitHub un token temporal de tu cuenta personal con Repository creation en Write si está disponible. Pégalo en la aplicación y pulsa Crear privado. La aplicación comprueba la cuenta y solicita crear Cuaderno-Data como repositorio privado. Revoca ese token al terminar. Si tu cuenta no ofrece ese permiso, abre https://github.com/new, selecciona tu cuenta y Private, activa Add README y crea Cuaderno-Data.
 3. En Ajustes · GitHub, pulsa Token y Generar token. Elige tu cuenta como propietario y Only select repositories. Selecciona únicamente Cuaderno-Data y da a Contents permiso Read and write. Establece caducidad, genera el token y pégalo en Conectar. Usa un token distinto por dispositivo. No compartas tokens ni contraseñas.
 4. Pulsa Sincronizar todo. Usa una contraseña exclusiva de 12 caracteres o más y guárdala en un gestor de contraseñas. Si ya hay datos, descarga antes de empezar. La contraseña de cifrado no se guarda en GitHub y el DNI de la edición Windows no la recupera.
 
@@ -27,7 +27,7 @@ Si eliges Recordar y sincronizar automáticamente, la contraseña se almacena ci
 En Notas abre ··· junto al grupo y despliega Archivo para usar plantillas, PDF y copias individuales.
 La copia local usa Android Keystore y se abre desde el móvil desbloqueado. Antes de desinstalar o borrar datos, exporta una copia cifrada y comprueba que puedes abrirla.
 
-Windows Protegida 1.49
+Windows 1.50
 Si prefieres la conexión manual, pulsa GitHub · Conectar y elige Token. Pega el token de este equipo con los permisos del paso 3 y escribe dos veces la misma contraseña de sincronización que en Android. Puede ser distinta de la de inicio de sesión. Si ya hay una copia en GitHub, acepta descargarla solo si es la que quieres conservar. Para enviar la del PC, rechaza la descarga y confirma la subida. Ante la duda, cancela. Si aparece Revisar cambios, pulsa Sincronizar todo y compara las versiones antes de elegir.
 
 Transferencia manual
@@ -36,7 +36,7 @@ En Notas toca el nombre para editar o eliminar alumnos y la cabecera para config
 
 Recordatorios del calendario
 Toca un día, escribe la anotación, marca Notificar y elige una hora futura. Pulsa Guardar y concede el permiso de notificaciones si Android lo solicita. Si ves Permitir alarmas exactas, puedes conceder ese permiso para evitar retrasos. Cada día admite un aviso. Se usa la hora local del dispositivo. Para cambiar el aviso, vuelve a editar la nota. Para cancelarlo, desmarca Notificar y guarda, o elimina la anotación.
-La notificación oculta el contenido de la nota. Tócala para leerla. Las horas se incluyen en el cuaderno cifrado de Android. Windows Protegida 1.49 conserva las horas. Los avisos se reciben en Android. Si sincronizas en otro móvil, revisa sus permisos de notificaciones.
+La notificación oculta el contenido de la nota. Tócala para leerla. Las horas se incluyen en el cuaderno cifrado de Android. Windows 1.50 conserva las horas. Los avisos se reciben en Android. Si sincronizas en otro móvil, revisa sus permisos de notificaciones.
 
 Pruebas
 Prueba primero con datos ficticios. Se comprobó la emisión del código en GitHub. Las pruebas de intercambio de cuadernos usaron respuestas simuladas.

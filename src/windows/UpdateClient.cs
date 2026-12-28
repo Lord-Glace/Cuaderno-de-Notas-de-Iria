@@ -8,11 +8,7 @@ using System.Threading.Tasks;
 partial class Notes {
  const string ReleaseRoot="https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/";
  const string VerifyKey="<RSAKeyValue><Modulus>vqL93OTGwDnPqO5yKLdZrdgnfb8LtaQ4Bi5PnzRnGRat9HBvj55mwr42E0SP/hTpPWez8z3tjma8s1INAzVdq2IaL31SfQnFTxz4m7D1mkLaopE+Ly0mAFwysVoE9Pc1wuGtAGLqzKLQVFSZJmLaItCd5WtZLlzVBKwTcP5kRqO0fXW1IAwYPJP2Gc23tBokhxKpEraPSeFiaN2AHdB+D9TQHkntQNFPrOz8vngxbnmzAhzCOMPowqf+YA91gph5bUxkM+i5yX5MvtZAN8LKRgx2SyCsFbah6TGM6aTOGylPWJkxZyZQd9PWWNsT/IgcxC3RLqt1nzvqNmCYUPJo/prB7HaSqZAUxtV8zOVt9erh9BfoqlRYU9f9l1NA952V3lqS310EKkvU/svjcbeyndrDxVpWq3adBv4Zakq6rtDYuEZYXloKMxrlij4T9NI9cO6p7k6hWJaCxGj4Robe6RH3HrXd6bDV3xFNFkd84e3S5E5GgcSk+rBg2ZjoJwmN</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
-#if PROTECTED
  const string Edition="Protegida";
-#else
- const string Edition="Estandar";
-#endif
  static bool VerifyRelease(string manifest,byte[] file,out Version version){
  version=null;
  try{
@@ -29,7 +25,7 @@ partial class Notes {
  }catch{return false;}
  }
  static byte[] FetchRelease(string ext){
- var r=(HttpWebRequest)WebRequest.Create(ReleaseRoot+Edition+ext);
+ var r=(HttpWebRequest)WebRequest.Create(ReleaseRoot+(ext==".exe"?"Cuaderno%20de%20notas%20de%20Iria":Edition)+ext);
  r.UserAgent="Iria-Windows";r.Timeout=12000;r.ReadWriteTimeout=15000;r.AllowAutoRedirect=false;
  using(var resp=(HttpWebResponse)r.GetResponse())using(var stream=resp.GetResponseStream())using(var buf=new MemoryStream()){
  if(resp.StatusCode!=HttpStatusCode.OK)throw new IOException();

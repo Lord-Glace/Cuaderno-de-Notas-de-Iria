@@ -8,7 +8,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
-[assembly: System.Reflection.AssemblyVersion("1.49.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.49.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria - Protegida")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
+[assembly: System.Reflection.AssemblyVersion("1.50.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.50.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
  public string title; public bool directTen;
  public string[] cols,weights;
  public string[][] rows,notes;
@@ -850,7 +850,7 @@ partial class Notes:Form {
  language=order[lang.SelectedIndex];
  lang.AccessibleName=T("Idioma");
  labels[4]=T("Calendario");labels[3]=T("Nota final");summary.Columns[0].HeaderText=T("Alumno");summary.Columns[4].HeaderText=T("Nota final / 10");summary.Columns[5].HeaderText=GradeTitle();
- Text=T("Cuaderno de Notas de Iria");
+ Text="Cuaderno de Notas de Iria";
  foreach(var pair in captions)pair.Key.Text=T(pair.Value);
  for(int i=0;i<3;i++){labels[i]=T((i+1)+".ª evaluación");tabs[i].Text=labels[i];summary.Columns[i+1].HeaderText=labels[i];}
  ThemeNames();
@@ -858,7 +858,7 @@ partial class Notes:Form {
  if(group!=null)Display();
  }
  Notes(bool test){
- Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text=T("Cuaderno de Notas de Iria");Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(244,247,251);ForeColor=ink;
+ Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="Cuaderno de Notas de Iria";Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(244,247,251);ForeColor=ink;
  Size=new Size(1190,720);MinimumSize=new Size(1110,540);StartPosition=FormStartPosition.CenterScreen;Padding=new Padding(18);
  var top=new Panel{Dock=DockStyle.Top,Height=174};
  groups.SetBounds(0,6,131,34);groups.DropDownWidth=360;groups.DropDownStyle=ComboBoxStyle.DropDownList;groups.Font=new Font(Font.FontFamily,13,FontStyle.Bold);

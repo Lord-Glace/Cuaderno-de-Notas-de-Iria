@@ -12,9 +12,9 @@ import org.json.JSONObject;
 
 /** Only the verified update package is exposed, through an expiring URI grant. */
 public class Update extends ContentProvider {
- static final Uri URI=Uri.parse("content://es.iria.caderno.update/Iria.apk");
+ static final Uri URI=Uri.parse("content://es.iria.caderno.update/Cuaderno%20de%20notas%20de%20Iria.apk");
  static final String APK="application/vnd.android.package-archive";
- static File target(Context c){return new File(c.getCacheDir(),"Iria.apk");}
+ static File target(Context c){return new File(c.getCacheDir(),"Cuaderno de notas de Iria.apk");}
  static boolean valid(Context c,File file)throws Exception{
   PackageManager pm=c.getPackageManager();
   PackageInfo local=pm.getPackageInfo(c.getPackageName(),PackageManager.GET_SIGNATURES);
@@ -26,7 +26,7 @@ public class Update extends ContentProvider {
   File path=target(c);
   // A declined or withdrawn package must never override the current release.
   if(path.exists()&&!path.delete())throw new IOException();
-  JSONObject info=Cloud.github(Cloud.API+"/contents/android/Iria.apk?ref=main",null);
+  JSONObject info=Cloud.github(Cloud.API+"/contents/android/Cuaderno%20de%20notas%20de%20Iria.apk?ref=main",null);
   String sha=info.getString("sha");
   SharedPreferences prefs=c.getSharedPreferences("updates",0);
   if(!sha.matches("[0-9a-f]{40,64}"))throw new IOException();
@@ -58,7 +58,7 @@ public class Update extends ContentProvider {
   if(!URI.equals(uri))return null;
   String[] keys=fields==null?new String[]{"_display_name","_size"}:fields;
   MatrixCursor cursor=new MatrixCursor(keys);MatrixCursor.RowBuilder row=cursor.newRow();
-  for(String key:keys)row.add("_display_name".equals(key)?"Iria.apk":"_size".equals(key)?Long.valueOf(target(getContext()).length()):null);
+  for(String key:keys)row.add("_display_name".equals(key)?"Cuaderno de notas de Iria.apk":"_size".equals(key)?Long.valueOf(target(getContext()).length()):null);
   return cursor;
  }
  public Uri insert(Uri u,ContentValues v){throw new UnsupportedOperationException();}
