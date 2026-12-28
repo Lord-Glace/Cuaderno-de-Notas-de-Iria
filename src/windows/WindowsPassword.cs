@@ -42,15 +42,51 @@ internal static class WindowsPassword {
    return null;
   }finally{NetApiBufferFree(ptr);}
  }
- internal static bool Resolve(string linked,string local,ref string name,ref string realm){
-  int sep=name.IndexOf('\\');
-  if(sep>=0){realm=name.Substring(0,sep);name=name.Substring(sep+1);}
-  if(String.IsNullOrWhiteSpace(name))return false;
-  if(linked!=null){
-   if(!String.Equals(name,linked,StringComparison.OrdinalIgnoreCase)&&!String.Equals(name,local,StringComparison.OrdinalIgnoreCase))return false;
-   name=linked;realm="MicrosoftAccount";
-  }else if(realm.Length==0)realm=name.Contains("@")?null:Environment.UserDomainName;
-  return true;
+ // The Microsoft credential provider returns a protected, package-specific
+ // response. Let Windows authenticate it without unpacking the password.
+ [StructLayout(LayoutKind.Sequential)]
+ struct Origin { public ushort length,capacity; public IntPtr text; }
+ [StructLayout(LayoutKind.Sequential)]
+ struct Source { public long name; public uint low; public int high; }
+ [StructLayout(LayoutKind.Sequential)]
+ struct Quota { public UIntPtr paged,nonpaged,min,max,file; public long time; }
+ [DllImport("secur32.dll")] static extern int LsaConnectUntrusted(out IntPtr handle);
+ [DllImport("secur32.dll")] static extern int LsaDeregisterLogonProcess(IntPtr handle);
+ [DllImport("secur32.dll")] static extern int LsaFreeReturnBuffer(IntPtr buffer);
+ [DllImport("advapi32.dll")] static extern uint LsaNtStatusToWinError(int status);
+ [DllImport("advapi32.dll",SetLastError=true)] static extern bool AllocateLocallyUniqueId(out long id);
+ [DllImport("secur32.dll")]
+ static extern int LsaLogonUser(IntPtr handle,ref Origin origin,int type,uint package,IntPtr response,int length,
+  IntPtr groups,ref Source source,out IntPtr profile,out uint profileSize,out long logonId,
+  out IntPtr token,out Quota quotas,out int detail);
+ static bool MicrosoftIdentity(SecurityIdentifier expected,uint package,IntPtr response,int length,out string reason){
+  reason="SID";
+  IntPtr handle,profile=IntPtr.Zero,token=IntPtr.Zero;
+  long luid;
+  if(!AllocateLocallyUniqueId(out luid)){reason="Windows "+Marshal.GetLastWin32Error();return false;}
+  int status=LsaConnectUntrusted(out handle);
+  if(status!=0){reason="LSA "+LsaNtStatusToWinError(status);return false;}
+  var origin=new Origin();
+  try{
+   origin.text=Marshal.StringToHGlobalAnsi("Cuaderno");origin.length=8;origin.capacity=9;
+   var source=new Source{name=BitConverter.ToInt64(Encoding.ASCII.GetBytes("Cuaderno"),0),low=(uint)luid,high=(int)(luid>>32)};
+   uint profileSize;long login;Quota quotas;int detail;
+   const int interactive=2;
+   status=LsaLogonUser(handle,ref origin,interactive,package,response,length,IntPtr.Zero,ref source,
+    out profile,out profileSize,out login,out token,out quotas,out detail);
+   if(status!=0){
+    uint error=LsaNtStatusToWinError(status);
+    if(detail!=0&&LsaNtStatusToWinError(detail)==1909)error=1909;
+    reason="Windows "+error;return false;
+   }
+   if(token==IntPtr.Zero)return false;
+   using(var account=new WindowsIdentity(token))return expected.Equals(account.User);
+  }finally{
+   if(token!=IntPtr.Zero)CloseHandle(token);
+   if(profile!=IntPtr.Zero)LsaFreeReturnBuffer(profile);
+   if(origin.text!=IntPtr.Zero)Marshal.FreeHGlobal(origin.text);
+   LsaDeregisterLogonProcess(handle);
+  }
  }
  internal static bool Verify(IntPtr owner,string message,out string reason){
   reason="SID";
@@ -67,6 +103,7 @@ internal static class WindowsPassword {
     int rc=CredUIPromptForWindowsCredentialsW(ref info,0,ref package,IntPtr.Zero,0,out buffer,out size,IntPtr.Zero,currentUser|securePrompt);
     if(rc!=0){reason=rc==1223?"cancel":"UI "+rc;return false;}
     if(buffer==IntPtr.Zero||size<=0){reason="UI";return false;}
+    if(linked!=null)return MicrosoftIdentity(expected,package,buffer,size,out reason);
     int u=capacity,d=capacity,p=capacity;
     var user=new StringBuilder(u);var domain=new StringBuilder(d);
     password=Marshal.AllocHGlobal(capacity*2);
@@ -74,7 +111,10 @@ internal static class WindowsPassword {
     if(!CredUnPackAuthenticationBufferW(protectedCredentials,buffer,size,user,ref u,domain,ref d,password,ref p)){reason="CredUI "+Marshal.GetLastWin32Error();return false;}
     if(Marshal.ReadInt16(password)==0){reason="empty";return false;}
     string name=user.ToString(),realm=domain.ToString();
-    if(!Resolve(linked,Environment.UserName,ref name,ref realm))return false;
+    int sep=name.IndexOf('\\');
+    if(sep>=0){realm=name.Substring(0,sep);name=name.Substring(sep+1);}
+    if(String.IsNullOrWhiteSpace(name))return false;
+    if(realm.Length==0)realm=name.Contains("@")?null:Environment.UserDomainName;
     if(!LogonUserW(name,realm,password,2,0,out token)){reason="Windows "+Marshal.GetLastWin32Error();return false;}
     using(var verified=new WindowsIdentity(token))return expected.Equals(verified.User);
    }finally{

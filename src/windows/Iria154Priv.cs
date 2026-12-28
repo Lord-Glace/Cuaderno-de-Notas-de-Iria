@@ -8,7 +8,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
-[assembly: System.Reflection.AssemblyVersion("1.53.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.53.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
+[assembly: System.Reflection.AssemblyVersion("1.54.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.54.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
  public string title; public bool directTen;
  public string[] cols,weights;
  public string[][] rows,notes;
@@ -1050,6 +1050,7 @@ partial class Notes:Form {
     case "cancel":error.Text="";break;
     case "SID":error.Text=L("Usa a mesma conta coa que iniciaches Windows.","Usa la misma cuenta con la que iniciaste Windows.","Erabili Windowsen saioa hasteko erabili duzun kontua.","Fes servir el mateix compte amb què has iniciat Windows.");break;
     case "empty":error.Text=L("Precisas un contrasinal de Windows ou Windows Hello.","Necesitas una contraseña de Windows o Windows Hello.","Windows pasahitza edo Windows Hello behar duzu.","Cal una contrasenya de Windows o Windows Hello.");break;
+    case "CredUI 775":error.Text=L("Windows non puido procesar a identificación (775). Escolle Contrasinal nas opcións de inicio.","Windows no pudo procesar la identificación (775). Elige Contraseña en las opciones de inicio.","Windowsek ezin izan du identifikazioa prozesatu (775). Aukeratu Pasahitza.","Windows no ha pogut processar la identificació (775). Tria Contrasenya.");break;
     case "Windows 1326":error.Text=L("Windows rexeitou as credenciais (1326). Usa o contrasinal, non o PIN.","Windows rechazó las credenciales (1326). Usa la contraseña, no el PIN.","Windowsek kredentzialak baztertu ditu (1326). Erabili pasahitza, ez PINa.","Windows ha rebutjat les credencials (1326). Fes servir la contrasenya, no el PIN.");break;
     case "Windows 1909":error.Text=L("Conta bloqueada (1909). Non volvas tentalo agora.","Cuenta bloqueada (1909). No vuelvas a intentarlo ahora.","Kontua blokeatuta (1909). Ez saiatu berriro orain.","Compte bloquejat (1909). No ho tornis a provar ara.");break;
     default:error.Text=L("Non se puido completar a verificación.","No se pudo completar la verificación.","Ezin izan da egiaztapena osatu.","No s’ha pogut completar la verificació.")+" ("+reason+")";break;
