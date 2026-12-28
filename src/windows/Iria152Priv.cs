@@ -8,7 +8,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
-[assembly: System.Reflection.AssemblyVersion("1.51.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.51.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
+[assembly: System.Reflection.AssemblyVersion("1.52.0.0")][assembly: System.Reflection.AssemblyFileVersion("1.52.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
  public string title; public bool directTen;
  public string[] cols,weights;
  public string[][] rows,notes;
@@ -1018,40 +1018,48 @@ partial class Notes:Form {
 
  string RecoveryForm(){
  using(var f=new Form{Text=RecoveryTitle(),Icon=Icon,Font=Font,BackColor=BackColor,ForeColor=ink,StartPosition=FormStartPosition.CenterScreen,ClientSize=new Size(525,254),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false}){
- var hint=new Label{Left=22,Top=18,Width=480,Height=55,Text=L("Introduce o DNI e confirma a túa identidade con Windows Hello.","Introduce el DNI y confirma tu identidad con Windows Hello.","Idatzi NANa eta berretsi zure identitatea Windows Hello erabiliz.","Introdueix el DNI i confirma la teva identitat amb Windows Hello.")};
+ var hint=new Label{Left=22,Top=18,Width=480,Height=55,Text=L("Introduce o DNI e escolle Windows Hello ou o contrasinal da túa conta de Windows.","Introduce el DNI y elige Windows Hello o la contraseña de tu cuenta de Windows.","Idatzi NANa eta aukeratu Windows Hello edo Windows kontuko pasahitza.","Introdueix el DNI i tria Windows Hello o la contrasenya del teu compte de Windows.")};
  var caption=new Label{Left=22,Top=76,Width=475,Text=IdLabel()};
  var field=new TextBox{Left=22,Top=101,Width=481,TabIndex=0,BackColor=surface,ForeColor=ink,MaxLength=20};
  var saved=new CheckBox{Top=140,Left=22,Width=480,Visible=false,TabIndex=1};
  var error=new Label{Left=22,Top=137,Width=480,Height=52,ForeColor=warning};
- var cancel=new Button{Left=214,Top=195,Width=135,Height=40,Text=T("Cancelar"),DialogResult=DialogResult.Cancel,TabIndex=3};
- var ok=new Button{Left=359,Top=195,Width=144,Height=40,Text=T("Aceptar"),Tag=true,TabIndex=2};
+ var cancel=new Button{Left=381,Top=195,Width=122,Height=40,Text=T("Cancelar"),DialogResult=DialogResult.Cancel,TabIndex=3};
+ var ok=new Button{Left=22,Top=195,Width=147,Height=40,Text="Windows Hello",Tag=true,TabIndex=1};
+ var windows=new Button{Left=176,Top=195,Width=198,Height=40,Text=L("Contrasinal de Windows","Contraseña de Windows","Windows pasahitza","Contrasenya de Windows"),TabIndex=2};
  string recovered=null;
  bool checking=false;
- ok.Click+=async (o,e)=>{
+ EventHandler verify=async (o,e)=>{
  if(checking)return;
  if(recovered!=null){f.DialogResult=DialogResult.OK;return;}
  if(!ValidId(field.Text)){error.Text=BadId();return;}
  string id=field.Text;
- checking=true;ok.Enabled=false;field.ReadOnly=true;error.Text="";
+ checking=true;ok.Enabled=windows.Enabled=false;field.ReadOnly=true;error.Text="";
+ bool passwordMode=o==windows;
  int verified=-1;
- try{verified=await Hello.Verify(f.Handle,"Cuaderno de Notas de Iria · "+RecoveryTitle());}
- catch(Exception){verified=-1;}
+ try{
+  if(passwordMode){
+   var prompt=L("Usa o contrasinal da conta de Windows actual.","Usa la contraseña de la cuenta de Windows actual.","Erabili uneko Windows kontuaren pasahitza.","Fes servir la contrasenya del compte de Windows actual.");
+   verified=WindowsPassword.Verify(f.Handle,prompt)?1:0;
+  }else verified=await Hello.Verify(f.Handle,"Cuaderno de Notas de Iria · "+RecoveryTitle());
+ }catch(Exception){verified=-1;}
  if(f.IsDisposed||!f.Visible)return;
- checking=false;ok.Enabled=true;field.ReadOnly=false;
+ checking=false;ok.Enabled=windows.Enabled=true;field.ReadOnly=false;
  if(verified!=1){
- error.Text=verified<0?L("Windows Hello non está dispoñible. Configúrao ou usa o contrasinal habitual.","Windows Hello no está disponible. Configúralo o usa tu contraseña habitual.","Windows Hello ez dago erabilgarri. Konfiguratu edo erabili ohiko pasahitza.","Windows Hello no està disponible. Configura’l o fes servir la contrasenya habitual."):
- L("Non se confirmou a identidade. Téntao de novo.","No se confirmó la identidad. Vuelve a intentarlo.","Ezin izan da identitatea egiaztatu. Saiatu berriro.","No s’ha confirmat la identitat. Torna-ho a provar.");
- return;
+  if(passwordMode)error.Text=L("Non se verificou a conta. Precisas un contrasinal de Windows válido ou Windows Hello.","No se verificó la cuenta. Necesitas una contraseña de Windows válida o Windows Hello.","Ezin izan da kontua egiaztatu. Windows pasahitz balioduna edo Windows Hello behar duzu.","No s’ha verificat el compte. Cal una contrasenya de Windows vàlida o Windows Hello.");
+  else if(verified<0){error.Text=L("Windows Hello non está dispoñible. Preme «Contrasinal de Windows».","Windows Hello no está disponible. Pulsa «Contraseña de Windows».","Windows Hello ez dago erabilgarri. Sakatu «Windows pasahitza».","Windows Hello no està disponible. Prem «Contrasenya de Windows».");windows.Focus();}
+  else error.Text=L("Non se confirmou a identidade. Téntao de novo.","No se confirmó la identidad. Vuelve a intentarlo.","Ezin izan da identitatea egiaztatu. Saiatu berriro.","No s’ha confirmat la identitat. Torna-ho a provar.");
+  return;
  }
  try{recovered=Unwrap(id);}
  catch{error.Text=L("Comproba o DNI e a conta de Windows.","Comprueba el DNI y la cuenta de Windows.","Egiaztatu NANa eta Windows kontua.","Comprova el DNI i el compte de Windows.");return;}
- field.ReadOnly=true;field.UseSystemPasswordChar=true;field.Text=recovered;error.Visible=false;
+ windows.Visible=false;ok.Text=T("Aceptar");field.ReadOnly=true;field.UseSystemPasswordChar=true;field.Text=recovered;error.Visible=false;
  caption.Text=L("Contrasinal","Contraseña","Pasahitza","Contrasenya");
  hint.Text=L("Acceso recuperado. Podes ver o contrasinal antes de continuar.","Acceso recuperado. Puedes ver tu contraseña antes de continuar.","Sarbidea berreskuratu duzu. Jarraitu aurretik pasahitza ikus dezakezu.","Has recuperat l’accés. Pots veure la contrasenya abans de continuar.");
  saved.Text=L("Amosar contrasinal","Mostrar contraseña","Erakutsi pasahitza","Mostra la contrasenya");
  saved.Visible=true;saved.CheckedChanged+=(x,y)=>{ok.Enabled=true;field.UseSystemPasswordChar=!saved.Checked;};
  };
- f.Controls.AddRange(new Control[]{hint,caption,field,saved,error,ok,cancel});f.CancelButton=cancel;f.AcceptButton=ok;StyleButtons(f);TitleColor(f);
+ ok.Click+=verify;windows.Click+=verify;
+ f.Controls.AddRange(new Control[]{hint,caption,field,saved,error,ok,cancel,windows});f.CancelButton=cancel;f.AcceptButton=ok;StyleButtons(f);TitleColor(f);
  if(f.ShowDialog()!=DialogResult.OK)return null;
  return recovered;
  }}
@@ -1061,10 +1069,10 @@ partial class Notes:Form {
  var heading=new Label{Left=22,Top=18,Width=466,Height=41,Font=new Font(Font.FontFamily,15,FontStyle.Bold),ForeColor=accent,
  Text=create?L("Crea o teu contrasinal","Crea tu contraseña","Sortu pasahitza","Crea la contrasenya"):foreign?L("Contrasinal da copia","Contraseña de la copia","Kopiaren pasahitza","Contrasenya de la còpia"):L("Abre o caderno","Abre el cuaderno","Ireki koadernoa","Obre el quadern")};
  var hint=new Label{Left=23,Top=64,Width=462,Height=create?83:50,Text=create?
- L("Usa polo menos 12 caracteres. Para recuperar o contrasinal nesta conta precisas o DNI e Windows Hello.",
- "Usa al menos 12 caracteres. Para recuperar la contraseña en esta cuenta necesitas tu DNI y Windows Hello.",
- "Erabili gutxienez 12 karaktere. Kontu honetan pasahitza berreskuratzeko NANa eta Windows Hello behar dituzu.",
- "Fes servir almenys 12 caràcters. Per recuperar la contrasenya en aquest compte calen el DNI i Windows Hello."):
+ L("Usa polo menos 12 caracteres. Para recuperar o contrasinal nesta conta precisas o DNI e Windows Hello ou o contrasinal de Windows.",
+ "Usa al menos 12 caracteres. Para recuperar la contraseña en esta cuenta necesitas tu DNI y Windows Hello o la contraseña de Windows.",
+ "Erabili gutxienez 12 karaktere. Kontu honetan pasahitza berreskuratzeko NANa eta Windows Hello edo Windows pasahitza behar dituzu.",
+ "Fes servir almenys 12 caràcters. Per recuperar la contrasenya en aquest compte calen el DNI i Windows Hello o la contrasenya de Windows."):
  foreign?L("Introduce o contrasinal co que se gardou a copia.","Introduce la contraseña con la que se guardó la copia.","Sartu kopia gordetzeko erabilitako pasahitza.","Introdueix la contrasenya amb què es va desar la còpia."):
  L("Introduce o contrasinal para acceder ás notas.","Introduce tu contraseña para acceder a las notas.","Sartu pasahitza notak ikusteko.","Introdueix la contrasenya per accedir a les notes.")};
  int y=create?150:111;
