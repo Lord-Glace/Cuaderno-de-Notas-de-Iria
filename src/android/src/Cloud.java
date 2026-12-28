@@ -33,7 +33,8 @@ final class Cloud {
    c.setConnectTimeout(12000);c.setReadTimeout(18000);c.setUseCaches(false);
    c.setInstanceFollowRedirects(false);
    c.setRequestProperty("Accept",raw?"application/vnd.github.raw+json":"application/vnd.github+json");
-   c.setRequestProperty("User-Agent","Iria-Android/1.7");
+   c.setRequestProperty("User-Agent","Iria-Android/1.8");
+   if(url.startsWith("https://github.com/login/"))c.setRequestProperty("Accept","application/json");
    if(token!=null){
     if(!url.startsWith(ROOT))throw new IOException();
     c.setRequestProperty("Authorization","Bearer "+token);
@@ -41,7 +42,7 @@ final class Cloud {
    }
    if(put!=null){
     byte[] data=put.getBytes(StandardCharsets.UTF_8);
-    c.setRequestMethod(url.equals(ROOT+"user/repos")?"POST":"PUT");c.setDoOutput(true);c.setFixedLengthStreamingMode(data.length);
+    c.setRequestMethod(url.startsWith("https://github.com/login/")||url.equals(ROOT+"user/repos")?"POST":"PUT");c.setDoOutput(true);c.setFixedLengthStreamingMode(data.length);
     c.setRequestProperty("Content-Type","application/json");
     try(OutputStream out=c.getOutputStream()){out.write(data);}
    }
@@ -74,4 +75,3 @@ final class Cloud {
   return text(cipher.doFinal(Base64.getDecoder().decode(prefs.getString("data",""))));
  }
 }
-

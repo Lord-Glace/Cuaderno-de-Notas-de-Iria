@@ -168,13 +168,13 @@ function settings(){box(t('Ajustes'),'<label>'+t('Idioma')+'</label>'+select([['
 function groupTools(){return '<details><summary>'+t('Archivo')+'</summary><section>'+btn(t('Guardar copia')+' · .moucho',"file('group')")+btn(t('Abrir copia')+' · .moucho',"file('readGroup')")+btn(t('Restaurar copia'),"restore()")+btn(t('Guardar plantilla'),"file('template')")+btn(t('Cargar plantilla'),"file('readTemplate')")+btn('PDF · '+t('Notas'),"pdf(false)")+btn('PDF · '+t('Nota final'),"pdf(true)")+ '</section></details>'}
 function files(){
  let linked=Iria.connected();
- let account=linked?btn(t('Desconectar'),'disconnect()'):btn(t('Crear cuenta de GitHub'),'Iria.github(0)')+btn(t('Crear Cuaderno-Data'),'setupRepo()');
+ let account=linked?btn(t('Desconectar'),'disconnect()'):btn(t('Crear cuenta de GitHub'),'Iria.github(0)')+btn(t('Crear Cuaderno-Data'),'setupRepo()')+btn('Token',"ask('connect')");
  return '<h2>'+t('Archivo')+'</h2><section><h1>'+t('Cuaderno')+'</h1><p class="sub">'+t('Todos los grupos, evaluaciones y calendario')+'</p>'+
- (linked?btn('↻ '+t('Sincronizar todo'),'syncAll()','primary'):btn(t('Conectar')+' · GitHub',"ask('connect')",'primary'))+
+ (linked?btn('↻ '+t('Sincronizar todo'),'syncAll()','primary'):btn(t('Activar sincronización'),'deviceStart()','primary'))+
  '<p class="sub">'+(linked?esc(Iria.login())+'/Cuaderno-Data · <span id="syncLabel">'+esc(syncLabel())+'</span>':t('Repositorio privado · solo para Iria'))+'</p></section>'+
  '<section><details><summary>'+t('Copias del cuaderno')+'</summary>'+btn(t('Exportar cuaderno'),"ask('book')")+btn(t('Importar cuaderno'),"ask('read')")+btn(t('Recuperar copia anterior'),'restoreAll()')+'</details></section>'+
  '<section><details><summary>'+t('Ajustes')+' · GitHub</summary>'+account+'</details></section>'+
- '<section><details><summary>Iria · Android 1.7</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
+ '<section><details><summary>Iria · Android 1.8</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
 }
 function disconnect(){
  if(flight){toast(t('Sincronizando…'));return}
@@ -245,6 +245,11 @@ function applyTemplate(m){if(m.format!=='Iria-1'||!m.cols.length||m.cols.length>
  if(!confirm(t('Cargar plantilla')+' · '+t('Las notas de actividades que no coincidan se eliminarán.') ))return;
  change(()=>{mark();let b=B(),used=new Set(),map=m.cols.map(c=>{let i=b.cols.findIndex((a,k)=>a===c&&!used.has(k));used.add(i);return i});for(let k of ['rows','notes'])b[k]=b[k].map(r=>[r[0],...map.map(i=>i<0?'':r[i+1])]);for(let k of ['cols','weights','included','directTen'])b[k]=m[k];page=0})}
 function receive(kind,data,sha){busy=false;closeBox();try{
+ if(kind==='device'){
+ box(t('Entrar con GitHub'),'<p>'+t('Introduce este código en GitHub y vuelve aquí.')+'</p><h1 id="deviceCode">'+esc(data)+'</h1>',()=>{Iria.github(4);return false},'Abrir GitHub');
+ let el=$('deviceCode');function poll(){if(el.isConnected)Iria.devicePoll(data)}
+ window.deviceRetry=ms=>setTimeout(poll,ms);deviceRetry(+sha);return}
+ if(kind==='deviceError'){alert(t('Revisa la instalación en Cuaderno-Data y vuelve a entrar.'));deviceStart();return}
  if(kind==='cancel')return;
  if(kind==='missing'){
  box(data+'/Cuaderno-Data','<p>'+t('GitHub no muestra este repositorio. Si ya existe, revisa el acceso del token. ¿Quieres crearlo como privado?')+'</p>'+btn(t('Conectar'),"ask('connect')")+'<p>'+t('Usa un token temporal con Repository creation (write). No se guardará.')+'</p>'+btn(t('Generar token'),'Iria.github(3)')+field('Token','createToken','','password')+btn(t('Crear desde el navegador'),'Iria.github(2)'),()=>{
@@ -284,4 +289,8 @@ function capture(){closeBox();Iria.captureOnce();toast(t('Capturas activadas dur
 function leaveSync(){
  if(document.activeElement&&document.activeElement.matches('input[inputmode=decimal]'))document.activeElement.blur();
  automatic(true)
+}
+
+function deviceStart(){
+ box(t('Activar sincronización'),'<p>'+t('Solo la primera vez en tu cuenta. Crea Cuaderno-Data como privado si aún no existe. Después instala la aplicación solo en Cuaderno-Data.')+'</p>'+btn('1 · '+t('Crear Cuaderno-Data'),'Iria.github(2)')+btn('2 · '+t('Instalar en GitHub'),'Iria.github(5)'),()=>{closeBox();wait();Iria.deviceStart();return false},'Entrar con GitHub')
 }

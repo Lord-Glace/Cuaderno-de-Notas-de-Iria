@@ -140,3 +140,13 @@ Object.assign(words,{
 
 words['GitHub no muestra este repositorio. Si ya existe, revisa el acceso del token. ¿Quieres crearlo como privado?']=['GitHub non amosa este repositorio. Se xa existe, revisa o acceso do token. Queres crealo como privado?','GitHubek ez du biltegi hau erakusten. Lehendik badago, egiaztatu tokenaren baimenak. Biltegi pribatu gisa sortu nahi duzu?','GitHub no mostra aquest repositori. Si ja existeix, revisa els permisos del testimoni. Vols crear-lo com a privat?']
 words['Revisa el permiso de creación y si ya existe Cuaderno-Data.']=['Revisa o permiso de creación e comproba se xa existe Cuaderno-Data.','Egiaztatu sortzeko baimena eta Cuaderno-Data lehendik dagoen.','Revisa el permís de creació i comprova si Cuaderno-Data ja existeix.']
+
+words["Activar sincronizaci\u00f3n"]=["Activar sincronización", "Aktibatu sinkronizazioa", "Activa la sincronització"]
+words["Solo la primera vez en tu cuenta. Crea Cuaderno-Data como privado si a\u00fan no existe. Despu\u00e9s instala la aplicaci\u00f3n solo en Cuaderno-Data."]=["Só a primeira vez na túa conta. Crea Cuaderno-Data como privado se aínda non existe. Despois instala a aplicación só en Cuaderno-Data.", "Kontu bakoitzean behin bakarrik. Sortu Cuaderno-Data biltegi pribatu gisa, oraindik ez badago. Ondoren, instalatu aplikazioa Cuaderno-Data biltegian soilik.", "Només el primer cop al teu compte. Crea Cuaderno-Data com a privat si encara no existeix. Després instal·la l’aplicació només a Cuaderno-Data."]
+words["Instalar en GitHub"]=["Instalar en GitHub", "Instalatu GitHuben", "Instal·la a GitHub"]
+words["Entrar con GitHub"]=["Entrar con GitHub", "Hasi saioa GitHubekin", "Entra amb GitHub"]
+words["Introduce este c\u00f3digo en GitHub y vuelve aqu\u00ed."]=["Introduce este código en GitHub e volve aquí.", "Sartu kode hau GitHuben eta itzuli hona.", "Introdueix aquest codi a GitHub i torna aquí."]
+words["Abrir GitHub"]=["Abrir GitHub", "Ireki GitHub", "Obre GitHub"]
+words["Revisa la instalaci\u00f3n en Cuaderno-Data y vuelve a entrar."]=["Revisa a instalación en Cuaderno-Data e volve entrar.", "Egiaztatu instalazioa Cuaderno-Data biltegian eta hasi saioa berriro.", "Revisa la instal·lació a Cuaderno-Data i torna a entrar."]
+words["Usa la misma contrase\u00f1a de sincronizaci\u00f3n en todos tus dispositivos."]=["Usa o mesmo contrasinal de sincronización en todos os dispositivos.", "Erabili sinkronizazio-pasahitz bera gailu guztietan.", "Fes servir la mateixa contrasenya de sincronització en tots els dispositius."]
+words["Crear Cuaderno-Data"]=["Crear Cuaderno-Data", "Sortu Cuaderno-Data", "Crea Cuaderno-Data"]

@@ -121,13 +121,13 @@ public class Main extends Activity {
  @JavascriptInterface public String load(){try{return secret("book",null);}catch(Exception e){return "!";}}
  @JavascriptInterface public boolean save(String value){try{secret("book",value);return true;}catch(Exception e){return false;}}
  @JavascriptInterface public void github(int page){
- String[] pages={"https://github.com/signup","https://github.com/settings/personal-access-tokens/new?name=Iria-Android&contents=write","https://github.com/new?name=Cuaderno-Data&visibility=private","https://github.com/settings/personal-access-tokens/new?name=Iria-Inicio&expires_in=1"};
+ String[] pages={"https://github.com/signup","https://github.com/settings/personal-access-tokens/new?name=Iria-Android&contents=write","https://github.com/new?name=Cuaderno-Data&visibility=private","https://github.com/settings/personal-access-tokens/new?name=Iria-Inicio&expires_in=1","https://github.com/login/device","https://github.com/apps/cuaderno-de-notas-de-iria/installations/new"};
  if(page>=0&&page<pages.length)runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(pages[page])));}catch(Exception e){error(e);}});
  }
  @JavascriptInterface public String login(){return getSharedPreferences("account",0).getString("login","");}
  @JavascriptInterface public boolean remembered(){try{return !secret("syncKey",null).isEmpty();}catch(Exception e){return false;}}
  @JavascriptInterface public boolean connected(){try{return !secret("token",null).isEmpty();}catch(Exception e){return false;}}
- @JavascriptInterface public void forget(){try{secret("syncKey","");secret("token","");getSharedPreferences("account",0).edit().clear().commit();result("done","","");}catch(Exception e){error(e);}}
+ @JavascriptInterface public void forget(){worker.execute(()->{try{secret("syncKey","");secret("token","");getSharedPreferences("account",0).edit().clear().commit();result("done","","");}catch(Exception e){error(e);}});}
  @JavascriptInterface public void print(){runOnUiThread(()->((PrintManager)getSystemService(PRINT_SERVICE)).print("Iria",w.createPrintDocumentAdapter("Iria"),null));}
  @JavascriptInterface public void file(String op,String body,String pw){runOnUiThread(()->{
  boolean read=op.startsWith("read");
@@ -136,10 +136,49 @@ public class Main extends Activity {
  if(!read)i.putExtra(Intent.EXTRA_TITLE,"Iria"+(op.equals("template")?".iria":op.equals("group")?".moucho":".curuxa"));
  try{startActivityForResult(i,42);}catch(Exception e){error(e);}
  });}
+
+ JSONObject oauth(String path,JSONObject body)throws Exception{
+  JSONObject r=new JSONObject(Cloud.text(Cloud.request("https://github.com/login/"+path,null,body.put("client_id","Iv23lifrRpBskYydlmEV").toString(),false)));
+  if(r.has("access_token"))r.put("until",System.currentTimeMillis()+1000L*r.getInt("expires_in")-120000);
+  return r;
+ }
+ String currentToken()throws Exception{
+  String raw=secret("token",null);
+  if(!raw.startsWith("{"))return raw;
+  JSONObject r=new JSONObject(raw);
+  if(r.getLong("until")<=System.currentTimeMillis()){
+   r=oauth("oauth/access_token",new JSONObject().put("grant_type","refresh_token").put("refresh_token",r.getString("refresh_token")));
+   r.getString("access_token");r.getString("refresh_token");secret("token",r.toString());
+  }
+  return r.getString("access_token");
+ }
+ JSONObject deviceSession;long deadline;int delay;
+ @JavascriptInterface public void deviceStart(){worker.execute(()->{try{
+  deviceSession=oauth("device/code",new JSONObject());delay=1000*Math.max(5,deviceSession.optInt("interval",5));
+  deadline=System.currentTimeMillis()+1000L*deviceSession.getInt("expires_in");
+  result("device",deviceSession.getString("user_code"),""+delay);
+ }catch(Exception e){result("deviceError","","");}});}
+ @JavascriptInterface public void devicePoll(String code){worker.execute(()->{try{
+  if(deviceSession==null||!deviceSession.getString("user_code").equals(code))return;
+  if(System.currentTimeMillis()>=deadline)throw new IOException();
+  JSONObject r=oauth("oauth/access_token",new JSONObject().put("device_code",deviceSession.getString("device_code")).put("grant_type","urn:ietf:params:oauth:grant-type:device_code"));
+  String err=r.optString("error");
+  if(err.equals("slow_down"))delay+=5000;
+  if(err.equals("authorization_pending")||err.equals("slow_down")){
+   runOnUiThread(()->w.evaluateJavascript("window.deviceRetry&&deviceRetry("+delay+")",null));return;}
+  deviceSession=null;
+  String token=r.getString("access_token");
+  JSONObject user=Cloud.github(Cloud.ROOT+"user",token);
+  String login=user.getString("login"),name=login+"/Cuaderno-Data";
+  JSONObject repo=Cloud.github(Cloud.ROOT+"repos/"+name,token);
+  if(!repo.getBoolean("private")||repo.getBoolean("fork")||!repo.getString("full_name").equalsIgnoreCase(name)||repo.getJSONObject("owner").getLong("id")!=user.getLong("id"))throw new IOException();
+  secret("syncKey","");secret("token",r.toString());getSharedPreferences("account",0).edit().putString("login",login).commit();
+  result("connected",login,"");
+ }catch(Exception e){result("deviceError","","");}});}
  @JavascriptInterface public void sync(String op,String token,String pw,String body,String base){
  boolean auto=op.equals("auto");
  worker.execute(()->{try{
- String t=token.isEmpty()?secret("token",null):token.trim();
+ String t=token.isEmpty()?currentToken():token.trim();
  if(t.isEmpty())throw new IOException();
  JSONObject user=Cloud.github(Cloud.ROOT+"user",t);
  String login=user.getString("login");
@@ -211,4 +250,3 @@ public class Main extends Activity {
  }catch(Exception e){error(e);}});
  }
 }
-

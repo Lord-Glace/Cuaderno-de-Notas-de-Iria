@@ -6,9 +6,9 @@ Cuaderno docente para Android y Windows con tres evaluaciones, actividades ponde
 
 | Plataforma | Versión | Descarga |
 | --- | --- | --- |
-| Android 8 o posterior | 1.7 | [Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Iria.apk) |
+| Android 8 o posterior | 1.8 | [Iria.apk](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/android/Iria.apk) |
 | Windows · Estándar | 1.46 | [Estandar.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Estandar.exe) |
-| Windows · Protegida | 1.48 | [Protegida.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Protegida.exe) |
+| Windows · Protegida | 1.49 | [Protegida.exe](https://raw.githubusercontent.com/Lord-Glace/Cuaderno-de-Notas-de-Iria/main/windows/Protegida.exe) |
 
 ## Actualizaciones
 
@@ -25,7 +25,7 @@ En Calendario, toca un día, escribe la anotación y marca **Notificar** para el
 
 La consulta de actualizaciones funciona sin iniciar sesión. Este repositorio distribuye el programa. Nunca publiques aquí cuadernos, copias, credenciales ni datos del alumnado.
 
-Android 1.7 y Windows Protegida 1.48 sincronizan el cuaderno completo cifrado en el repositorio privado **Cuaderno-Data** de tu cuenta. Si GitHub no muestra el repositorio al conectar, ambas aplicaciones ofrecen crearlo como privado. Si ya existe, revisa los permisos del token. Conecta primero el dispositivo con los datos más recientes. Usa la misma cuenta y contraseña de sincronización en ambos. Espera a que aparezca **Sincronizado** antes de cambiar de dispositivo. Si ambos han cambiado, elige qué versión conservar. No se mezclan las notas automáticamente.
+Android 1.8 y Windows Protegida 1.49 sincronizan el cuaderno completo cifrado en el repositorio privado **Cuaderno-Data** de tu cuenta. Usa **Entrar con GitHub**. La primera vez, crea Cuaderno-Data como privado si aún no existe e [instala la aplicación](https://github.com/apps/cuaderno-de-notas-de-iria/installations/new) solo en ese repositorio. Introduce el código temporal en github.com/login/device y vuelve al cuaderno. Conecta primero el dispositivo con los datos más recientes. Usa la misma cuenta y contraseña de sincronización en ambos. Espera a que aparezca **Sincronizado** antes de cambiar de dispositivo. Si ambos han cambiado, elige qué versión conservar. No se mezclan las notas automáticamente.
 
 [Guía de Android](Guia-Android.txt)
 
