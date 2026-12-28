@@ -1,4 +1,4 @@
-CUADERNO DE NOTAS DE IRIA · ANDROID 1.6
+CUADERNO DE NOTAS DE IRIA · ANDROID 1.7
 
 Primer uso
 Instala el APK en un móvil Android 8 o posterior con WebView actualizado. Al abrirlo verás la interfaz en gallego. La rueda superior permite elegir el idioma y el tema. El cuaderno funciona sin cuenta. Para enviar una captura de un problema, usa Ajustes → Permitir capturas durante 1 minuto. La protección vuelve al salir de la aplicación o cuando termina el minuto. Evita mostrar datos del alumnado. Antes de usar datos reales comprueba con el centro que puedes almacenarlos en un servicio externo.
@@ -9,7 +9,7 @@ Antes de conectar, exporta una copia cifrada en cada dispositivo. Conecta primer
 
 Preparar GitHub
 1. En Ficheiros (Archivo), abre Ajustes · GitHub y pulsa Crear cuenta de GitHub y completa el registro en el navegador. Si ya tienes cuenta, omite este paso.
-2. Pulsa Crear Cuaderno-Data. Genera en GitHub un token temporal de tu cuenta personal con Repository creation en Write si está disponible. Pégalo en la aplicación y pulsa Crear privado. La aplicación comprueba la cuenta y solicita crear Cuaderno-Data como repositorio privado. Revoca ese token al terminar. Si tu cuenta no ofrece ese permiso, pulsa Crear desde el navegador, selecciona tu cuenta y Private, activa Add README y crea Cuaderno-Data.
+2. Al conectar en Windows Protegida o Android, si GitHub no muestra Cuaderno-Data, la aplicación ofrece crearlo. Si ya existe, cancela y revisa el acceso del token. En Android también puedes pulsar Crear Cuaderno-Data desde Ajustes · GitHub. Genera en GitHub un token temporal de tu cuenta personal con Repository creation en Write si está disponible. Pégalo en la aplicación y pulsa Crear privado. La aplicación comprueba la cuenta y solicita crear Cuaderno-Data como repositorio privado. Revoca ese token al terminar. Si tu cuenta no ofrece ese permiso, abre https://github.com/new, selecciona tu cuenta y Private, activa Add README y crea Cuaderno-Data.
 3. Pulsa Conectar y Generar token. Elige tu cuenta como propietario y Only select repositories. Selecciona únicamente Cuaderno-Data y da a Contents permiso Read and write. Establece caducidad, genera el token y pégalo en Conectar. Usa un token distinto por dispositivo. No compartas tokens ni contraseñas.
 4. Pulsa Sincronizar todo. Usa una contraseña exclusiva de 12 caracteres o más y guárdala en un gestor de contraseñas. Si ya hay datos, descarga antes de empezar. La contraseña de cifrado no se guarda en GitHub y el DNI de la edición Windows no la recupera.
 
@@ -19,7 +19,7 @@ Si eliges Recordar y sincronizar automáticamente, la contraseña se almacena ci
 En Notas abre ··· junto al grupo y despliega Archivo para usar plantillas, PDF y copias individuales.
 La copia local usa Android Keystore y se abre desde el móvil desbloqueado. Antes de desinstalar o borrar datos, exporta una copia cifrada y comprueba que puedes abrirla.
 
-Windows Protegida 1.47
+Windows Protegida 1.48
 Pulsa GitHub · Conectar. Pega el token de este equipo con los permisos del paso 3 y escribe dos veces la misma contraseña de sincronización que en Android. Puede ser distinta de la de inicio de sesión. Si ya hay una copia en GitHub, acepta descargarla solo si es la que quieres conservar. Para enviar la del PC, rechaza la descarga y confirma la subida. Ante la duda, cancela. Si aparece Revisar cambios, pulsa Sincronizar todo y compara las versiones antes de elegir.
 
 Transferencia manual
@@ -28,9 +28,7 @@ En Notas toca el nombre para editar o eliminar alumnos y la cabecera para config
 
 Recordatorios del calendario
 Toca un día, escribe la anotación, marca Notificar y elige una hora futura. Pulsa Guardar y concede el permiso de notificaciones si Android lo solicita. Si ves Permitir alarmas exactas, puedes conceder ese permiso para evitar retrasos. Cada día admite un aviso. Se usa la hora local del dispositivo. Para cambiar el aviso, vuelve a editar la nota. Para cancelarlo, desmarca Notificar y guarda, o elimina la anotación.
-La notificación oculta el contenido de la nota. Tócala para leerla. Las horas se incluyen en el cuaderno cifrado de Android. Windows Protegida 1.47 conserva las horas. Los avisos se reciben en Android. Si sincronizas en otro móvil, revisa sus permisos de notificaciones.
+La notificación oculta el contenido de la nota. Tócala para leerla. Las horas se incluyen en el cuaderno cifrado de Android. Windows Protegida 1.48 conserva las horas. Los avisos se reciben en Android. Si sincronizas en otro móvil, revisa sus permisos de notificaciones.
 
 Pruebas
 Prueba primero con datos ficticios. El flujo de GitHub se verificó con respuestas simuladas, sin crear un repositorio real.
-
-

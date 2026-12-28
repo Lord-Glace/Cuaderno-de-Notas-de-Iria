@@ -174,7 +174,7 @@ function files(){
  '<p class="sub">'+(linked?esc(Iria.login())+'/Cuaderno-Data · <span id="syncLabel">'+esc(syncLabel())+'</span>':t('Repositorio privado · solo para Iria'))+'</p></section>'+
  '<section><details><summary>'+t('Copias del cuaderno')+'</summary>'+btn(t('Exportar cuaderno'),"ask('book')")+btn(t('Importar cuaderno'),"ask('read')")+btn(t('Recuperar copia anterior'),'restoreAll()')+'</details></section>'+
  '<section><details><summary>'+t('Ajustes')+' · GitHub</summary>'+account+'</details></section>'+
- '<section><details><summary>Iria · Android 1.6</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
+ '<section><details><summary>Iria · Android 1.7</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
 }
 function disconnect(){
  if(flight){toast(t('Sincronizando…'));return}
@@ -247,11 +247,12 @@ function applyTemplate(m){if(m.format!=='Iria-1'||!m.cols.length||m.cols.length>
 function receive(kind,data,sha){busy=false;closeBox();try{
  if(kind==='cancel')return;
  if(kind==='missing'){
- box(data+'/Cuaderno-Data','<p>'+t('No se encuentra el repositorio. Usa un token temporal con Repository creation (write). No se guardará.')+'</p>'+btn(t('Generar token'),'Iria.github(3)')+field('Token','createToken','','password')+btn(t('Crear desde el navegador'),'Iria.github(2)'),()=>{
+ box(data+'/Cuaderno-Data','<p>'+t('GitHub no muestra este repositorio. Si ya existe, revisa el acceso del token. ¿Quieres crearlo como privado?')+'</p>'+btn(t('Conectar'),"ask('connect')")+'<p>'+t('Usa un token temporal con Repository creation (write). No se guardará.')+'</p>'+btn(t('Generar token'),'Iria.github(3)')+field('Token','createToken','','password')+btn(t('Crear desde el navegador'),'Iria.github(2)'),()=>{
  let token=$('createToken').value.trim();if(!token)return false;closeBox();wait();Iria.sync('create',token,'','',data);return false
  },'Crear privado');return}
  if(kind==='created'){alert(data+'/Cuaderno-Data · '+t('Conecta ahora con un token solo para este repositorio.'));ask('connect');return}
  
+ if(kind==='error'&&data==='creation'){alert(t('Revisa el permiso de creación y si ya existe Cuaderno-Data.'));ask('connect');return}
  if(kind==='error'){toast(t(({missingRemote:'No se encuentra la copia remota',key:'Contraseña o archivo incorrecto',conflict:'Hay cambios en GitHub. Exporta una copia local antes de descargar.',private:'El repositorio debe ser privado y propio.',empty:'Sin copias'})[data]||'Error')+(data.startsWith('HTTP')?' · '+data:''));return}
  if(kind==='read'){replaceAll(JSON.parse(data),sha);return}
  if(kind==='readGroup'){addGroup(JSON.parse(data));return}

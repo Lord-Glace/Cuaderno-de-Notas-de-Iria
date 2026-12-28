@@ -137,3 +137,6 @@ Object.assign(words,{
 'Sincronizando…':['Sincronizando…','Sinkronizatzen…','Sincronitzant…'],
 'Revisar cambios':['Revisar cambios','Berrikusi aldaketak','Revisa els canvis']
 })
+
+words['GitHub no muestra este repositorio. Si ya existe, revisa el acceso del token. ¿Quieres crearlo como privado?']=['GitHub non amosa este repositorio. Se xa existe, revisa o acceso do token. Queres crealo como privado?','GitHubek ez du biltegi hau erakusten. Lehendik badago, egiaztatu tokenaren baimenak. Biltegi pribatu gisa sortu nahi duzu?','GitHub no mostra aquest repositori. Si ja existeix, revisa els permisos del testimoni. Vols crear-lo com a privat?']
+words['Revisa el permiso de creación y si ya existe Cuaderno-Data.']=['Revisa o permiso de creación e comproba se xa existe Cuaderno-Data.','Egiaztatu sortzeko baimena eta Cuaderno-Data lehendik dagoen.','Revisa el permís de creació i comprova si Cuaderno-Data ja existeix.']

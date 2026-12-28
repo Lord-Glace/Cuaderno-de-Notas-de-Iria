@@ -105,10 +105,10 @@ partial class Notes {
  static JavaScriptSerializer ApiJson(){return new JavaScriptSerializer{MaxJsonLength=67108864};}
  static byte[] Api(string route,string token,string body=null,bool raw=false){
   var req=(HttpWebRequest)WebRequest.Create("https://api.github.com/"+route);
-  req.UserAgent="Iria-Windows/1.47";req.Timeout=20000;req.ReadWriteTimeout=20000;req.AllowAutoRedirect=false;
+  req.UserAgent="Iria-Windows/1.48";req.Timeout=20000;req.ReadWriteTimeout=20000;req.AllowAutoRedirect=false;
   req.Headers[HttpRequestHeader.Authorization]="Bearer "+token;
   req.Accept=raw?"application/vnd.github.raw+json":"application/vnd.github+json";
-  if(body!=null){req.Method="PUT";var b=Encoding.UTF8.GetBytes(body);req.ContentType="application/json";req.ContentLength=b.Length;using(var stream=req.GetRequestStream())stream.Write(b,0,b.Length);}
+  if(body!=null){req.Method=route=="user/repos"?"POST":"PUT";var b=Encoding.UTF8.GetBytes(body);req.ContentType="application/json";req.ContentLength=b.Length;using(var stream=req.GetRequestStream())stream.Write(b,0,b.Length);}
   using(var response=(HttpWebResponse)req.GetResponse())using(var stream=response.GetResponseStream())using(var data=new MemoryStream()){
    if((int)response.StatusCode>=300)throw new IOException();
    int n;byte[] block=new byte[32768];
@@ -120,14 +120,60 @@ partial class Notes {
   return ApiJson().Deserialize<Dictionary<string,object>>(Encoding.UTF8.GetString(Api(route,token,body)));
  }
  static void CheckSha(string sha){if(!System.Text.RegularExpressions.Regex.IsMatch(sha??"","^[0-9a-f]{40,64}$"))throw new InvalidDataException();}
- static Remote Inspect(LinkInfo cfg){
+ sealed class MissingRepo:Exception{
+  public string login,owner;
+  public MissingRepo(string name,string id){login=name;owner=id;}
+ }
+ static Dictionary<string,object> FindRepo(LinkInfo cfg,MissingRepo create,out string login){
   ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
-  var user=Request("user",cfg.token);string login=(string)user["login"];
+  var user=Request("user",cfg.token);login=(string)user["login"];
   if(!System.Text.RegularExpressions.Regex.IsMatch(login,"^[a-zA-Z0-9-]+$"))throw new InvalidDataException();
-  var repo=Request("repos/"+login+"/Cuaderno-Data",cfg.token);
+  string owner=user["id"].ToString();
+  if(create!=null&&(create.owner!=owner||create.login!=login))throw new InvalidDataException();
+  Dictionary<string,object> repo;
+  try{repo=Request("repos/"+login+"/Cuaderno-Data",cfg.token);}
+  catch(WebException ex){
+   var response=ex.Response as HttpWebResponse;
+   if(response==null||response.StatusCode!=HttpStatusCode.NotFound||cfg.repo!=null)throw;
+   response.Dispose();
+   if(create==null)throw new MissingRepo(login,owner);
+   repo=Request("user/repos",cfg.token,ApiJson().Serialize(new{name="Cuaderno-Data",@private=true,auto_init=true}));
+  }
   string id=repo["id"].ToString();
   if(!(bool)repo["private"]||(bool)repo["fork"]||!String.Equals((string)repo["full_name"],login+"/Cuaderno-Data",StringComparison.OrdinalIgnoreCase)||
    ((Dictionary<string,object>)repo["owner"])["id"].ToString()!=user["id"].ToString()||cfg.repo!=null&&id!=cfg.repo)throw new InvalidDataException();
+  return repo;
+ }
+ async Task OfferRepo(MissingRepo missing){
+  using(var f=new Form{Text=missing.login+"/Cuaderno-Data",ClientSize=new Size(525,330),Font=Font,BackColor=BackColor,ForeColor=ink,Icon=Icon,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,StartPosition=FormStartPosition.CenterParent}){
+   var info=new Label{Left=18,Top=15,Width=489,Height=138,Text=Loc(
+    "GitHub non amosa este repositorio. Se xa existe, revisa os permisos. Queres crealo como privado? Usa un token temporal da mesma conta con Repository creation (write). Non se gardará.",
+    "GitHub no muestra este repositorio. Si ya existe, revisa los permisos. ¿Quieres crearlo como privado? Usa un token temporal de la misma cuenta con Repository creation (write). No se guardará.",
+    "GitHubek ez du biltegi hau erakusten. Lehendik badago, egiaztatu baimenak. Biltegi pribatu gisa sortu nahi duzu? Erabili kontu bereko behin-behineko tokena, Repository creation (write) baimenarekin. Ez da gordeko.",
+    "GitHub no mostra aquest repositori. Si ja existeix, revisa els permisos. Vols crear-lo com a privat? Fes servir un testimoni temporal del mateix compte amb Repository creation (write). No es desarà.")};
+   var token=new TextBox{Left=18,Top=207,Width=489,UseSystemPasswordChar=true,BackColor=surface,ForeColor=ink};
+   var generate=new Button{Left=18,Top=155,Height=38,Width=240,Text=Loc("Xerar token","Generar token","Sortu tokena","Genera un testimoni")};
+   generate.Click+=(o,e)=>{try{System.Diagnostics.Process.Start("https://github.com/settings/personal-access-tokens/new?name=Iria-Inicio&expires_in=1");}catch{Notice("github.com/settings/personal-access-tokens");}};
+   var cancel=new Button{Left=18,Top=267,Width=165,Height=40,Text=T("Cancelar"),DialogResult=DialogResult.Cancel};
+   var ok=new Button{Left=198,Top=267,Width=309,Height=40,Tag=true,Enabled=false,Text=Loc("Crear repositorio privado","Crear repositorio privado","Sortu biltegi pribatua","Crea un repositori privat"),DialogResult=DialogResult.OK};
+   token.TextChanged+=(o,e)=>ok.Enabled=token.Text.Trim().Length>=8;
+   f.Controls.AddRange(new Control[]{info,generate,token,cancel,ok});f.CancelButton=cancel;StyleButtons(f);TitleColor(f);
+   if(f.ShowDialog(this)!=DialogResult.OK)return;
+   var temp=new LinkInfo{token=token.Text.Trim()};token.Clear();
+   try{
+    await Task.Run(()=>{string login;FindRepo(temp,missing,out login);});
+    if(IsDisposed||Disposing)return;
+    Notice(missing.login+"/Cuaderno-Data\n"+Loc("Revoga o token temporal e conecta cun token só para este repositorio.","Revoca el token temporal y conecta con un token solo para este repositorio.","Ezeztatu behin-behineko tokena eta konektatu biltegi honetarako bakarrik den token batekin.","Revoca el testimoni temporal i connecta amb un testimoni només per a aquest repositori."));
+    BeginInvoke(new Action(SyncPanel));
+   }catch(Exception){
+    if(!IsDisposed&&!Disposing)Notice(Loc("Comproba a conta, o permiso de creación e se xa existe Cuaderno-Data.","Comprueba la cuenta, el permiso de creación y si ya existe Cuaderno-Data.","Egiaztatu kontua, sortzeko baimena eta Cuaderno-Data lehendik dagoen.","Comprova el compte, el permís de creació i si Cuaderno-Data ja existeix."));
+   }finally{temp.token=null;}
+  }
+ }
+ static Remote Inspect(LinkInfo cfg){
+  string login;
+  var repo=FindRepo(cfg,null,out login);
+  string id=repo["id"].ToString();
   var result=new Remote{login=login,repo=id,api="repositories/"+id,sha=""};
   Dictionary<string,object> meta;
   try{meta=Request(result.api+"/contents/cuaderno.curuxa",cfg.token);}
@@ -172,7 +218,13 @@ partial class Notes {
   syncing=true;int start=generation;lastCheck=DateTime.UtcNow;var cfg=link;
   Badge(Loc("Sincronizando…","Sincronizando…","Sinkronizatzen…","Sincronitzant…"));
   try{
-   var remote=await Task.Run(()=>Inspect(cfg));
+   Remote remote=null;MissingRepo absent=null;
+   try{remote=await Task.Run(()=>Inspect(cfg));}catch(MissingRepo missing){absent=missing;}
+   if(absent!=null){
+    link=null;Badge(Loc("Conectar","Conectar","Konektatu","Connecta"));
+    if(manual&&!IsDisposed&&!Disposing)await OfferRepo(absent);
+    return;
+   }
    if(IsDisposed||Disposing)return;
    if(generation!=start||g.IsCurrentCellInEditMode||!Enabled||dirty){Badge(PendingText());start=-1;return;}
    if(cfg.repo==null){cfg.login=remote.login;cfg.repo=remote.repo;StoreLink();}

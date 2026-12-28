@@ -144,15 +144,17 @@ public class Main extends Activity {
  JSONObject user=Cloud.github(Cloud.ROOT+"user",t);
  String login=user.getString("login");
  if(!login.matches("[a-zA-Z0-9-]+"))throw new IOException();
+ if(op.equals("create")&&(!base.isEmpty()&&!login.equalsIgnoreCase(base)||token.trim().isEmpty())){syncResult(auto,"error","creation","");return;}
  String name=login+"/Cuaderno-Data";
  JSONObject repo;
  try{repo=Cloud.github(Cloud.ROOT+"repos/"+name,t);}
  catch(Cloud.HttpError e){
  if(e.status!=404)throw e;
  if(op.equals("connect")){syncResult(auto,"missing",login,"");return;}
- if(!op.equals("create")||(!base.isEmpty()&&!login.equals(base)))throw e;
+ if(!op.equals("create"))throw e;
  JSONObject init=new JSONObject().put("name","Cuaderno-Data").put("private",true).put("auto_init",true);
- repo=new JSONObject(Cloud.text(Cloud.request(Cloud.ROOT+"user/repos",t,init.toString(),false)));
+ try{repo=new JSONObject(Cloud.text(Cloud.request(Cloud.ROOT+"user/repos",t,init.toString(),false)));}
+ catch(Cloud.HttpError fail){if(fail.status!=422&&fail.status!=403)throw fail;syncResult(auto,"error","creation","");return;}
  }
  if(!repo.getBoolean("private")||repo.getBoolean("fork")||!repo.getString("full_name").equalsIgnoreCase(name)||repo.getJSONObject("owner").getLong("id")!=user.getLong("id")){syncResult(auto,"error","private","");return;}
  String api=Cloud.ROOT+"repositories/"+repo.getLong("id");
