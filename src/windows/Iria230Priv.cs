@@ -8,7 +8,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
-[assembly: System.Reflection.AssemblyVersion("2.2.0.0")][assembly: System.Reflection.AssemblyFileVersion("2.2.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
+[assembly: System.Reflection.AssemblyVersion("2.3.0.0")][assembly: System.Reflection.AssemblyFileVersion("2.3.0.0")][assembly: System.Reflection.AssemblyDescription("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyTitle("Cuaderno de Notas de Iria")][assembly: System.Reflection.AssemblyProduct("Cuaderno de Notas de Iria")] public class Book {
  public string title; public bool directTen;
  public string[] cols,weights;
  public string[][] rows,notes;
@@ -952,7 +952,7 @@ partial class Notes:Form {
  };
  g.CurrentCellDirtyStateChanged+=(o,e)=>{if(g.IsCurrentCellDirty&&g.CurrentCell is DataGridViewCheckBoxCell)g.CommitEdit(DataGridViewDataErrorContexts.Commit);};
  g.CellValueChanged+=(o,e)=>Changed();title.TextChanged+=(o,e)=>Changed();
- NoteEvents(g);NoteEvents(summary);Shown+=(o,e)=>{ResumeView();if(!test){StartSync();CheckUpdates();}};
+ NoteEvents(g);NoteEvents(summary);Shown+=(o,e)=>{ResumeView();if(!test){StartSync();CheckUpdates();LocalizeDesktopFile();}};
  FormClosing+=(o,e)=>{g.EndEdit();if(dirty&&!Auto()&&!Ask(T("No se pudo guardar. ¿Salir sin guardar?")))e.Cancel=true;if(!e.Cancel&&WaitForSync()){e.Cancel=true;return;}if(!e.Cancel)try{Remember();}catch{};};
  folder=test?Path.GetFullPath("work/test-"+Guid.NewGuid()):Path.Combine(Path.GetDirectoryName(path),"Grupos");
  if(!test){
@@ -968,7 +968,7 @@ partial class Notes:Form {
  if(lang.SelectedIndex<0||order[lang.SelectedIndex]==language)return;
  if(!Flush()){lang.SelectedIndex=Array.IndexOf(order,language);return;}
  Localize();
- try{File.WriteAllText(languageFile,codes[language]);ModifiedCloud();}catch{status.Text=language==0?"Non se puido gardar o idioma.":T("No se pudo guardar el idioma.");}
+ try{File.WriteAllText(languageFile,codes[language]);ModifiedCloud();if(!test)LocalizeDesktopFile();}catch{status.Text=language==0?"Non se puido gardar o idioma.":T("No se pudo guardar el idioma.");}
  };
  string pref=Path.Combine(folder,"tema.txt");
  try{if(File.Exists(pref))mode.SelectedIndex=Math.Max(0,Array.IndexOf(themeCodes,File.ReadAllText(pref).Trim()));}catch{}

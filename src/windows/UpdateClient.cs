@@ -107,11 +107,32 @@ partial class Notes {
    }
   }catch(Exception){ /* Cleanup must never prevent startup or update checks. */ }
  }
+ readonly object updateLock=new object();
+ string installedPath=Application.ExecutablePath;
+ static string RenameDesktopFile(string file,string desktop,string title){
+  if(String.IsNullOrEmpty(desktop)||!String.Equals(Path.GetDirectoryName(file),desktop,StringComparison.OrdinalIgnoreCase))return file;
+  var names=new[]{"Cuaderno de Notas de Iria","Caderno de Notas de Iria","Iriaren nota-koadernoa","Quadern de notes de l’Iria"};
+  if(!Array.Exists(names,n=>String.Equals(n+".exe",Path.GetFileName(file),StringComparison.OrdinalIgnoreCase))||!Array.Exists(names,n=>n==title))return file;
+  string target=Path.Combine(desktop,title+".exe");
+  if(String.Equals(file,target,StringComparison.OrdinalIgnoreCase))return file;
+  if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)return file;
+  if(System.Diagnostics.FileVersionInfo.GetVersionInfo(file).ProductName!="Cuaderno de Notas de Iria")return file;
+  File.Move(file,target);
+  return target;
+ }
+ void LocalizeDesktopFile(){
+  try{
+   lock(updateLock){
+    installedPath=RenameDesktopFile(installedPath,Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),T("Cuaderno de Notas de Iria"));
+   }
+  }catch(Exception){
+   Notice(Loc("Non se puido cambiar o nome do ficheiro no escritorio. Comproba se xa existe outro co mesmo nome.","No se pudo renombrar el archivo del escritorio. Comprueba si ya existe otro con ese nombre.","Ezin izan da mahaigaineko fitxategiaren izena aldatu. Egiaztatu izen bereko beste bat dagoen.","No s’ha pogut canviar el nom del fitxer de l’escriptori. Comprova si ja n’hi ha un amb aquest nom."));
+  }
+ }
  async void CheckUpdates(){
  bool accepted=false,installing=false;
  try{
- string running=Application.ExecutablePath;
- await Task.Run(()=>RemovePreviousBuilds(running));
+ lock(updateLock){RemovePreviousBuilds(installedPath);}
  await Task.Delay(3200);if(IsDisposed||!Visible)return;
  ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
  var manifest=await Task.Run(()=>Encoding.ASCII.GetString(FetchRelease(".release")));
@@ -122,8 +143,7 @@ partial class Notes {
  byte[] bytes=await Task.Run(()=>DownloadVerified(manifest));
  if(IsDisposed||!Visible)return;
  installing=true;
- string file=Application.ExecutablePath;
- await Task.Run(()=>InstallVerified(file,bytes,manifest));
+ await Task.Run(()=>{lock(updateLock){InstallVerified(installedPath,bytes,manifest);}});
  if(IsDisposed)return;
  Notice(Loc("Actualización instalada. Pecha e volve abrir o programa.","Actualización instalada. Cierra y vuelve a abrir el programa.","Eguneratzea instalatu da. Itxi eta ireki berriro programa.","Actualització instal·lada. Tanca i torna a obrir el programa."));
  }catch(Exception ex){
