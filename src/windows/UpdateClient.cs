@@ -55,16 +55,34 @@ partial class Notes {
   try{
    using(var f=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){f.Write(bytes,0,bytes.Length);f.Flush(true);}
    if(!VerifyRelease(manifest,File.ReadAllBytes(temp),out v))throw new InvalidDataException();
+   ReplaceBuild(file,temp,previous);
+  }finally{try{if(File.Exists(temp))File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
+ }
+ static void ReplaceBuild(string file,string temp,string previous){
+  var original=File.GetAttributes(file);
+  bool moved=false;
+  try{
    for(int n=0;;n++){
-    try{File.Move(file,previous);break;}
-    catch(IOException ex){
+    try{
+     File.SetAttributes(file,original|FileAttributes.Hidden);
+     File.Move(file,previous);
+     moved=true;
+     break;
+    }catch(IOException ex){
      int code=ex.HResult&65535;
      if(n>=5||(code!=32&&code!=33))throw;
      System.Threading.Thread.Sleep(400);
     }
    }
-   try{File.Move(temp,file);}catch{File.Move(previous,file);throw;}
-  }finally{try{if(File.Exists(temp))File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
+   File.Move(temp,file);
+  }catch{
+   if(moved){
+    try{File.Move(previous,file);}
+    catch{File.SetAttributes(previous,original);throw;}
+   }
+   File.SetAttributes(file,original);
+   throw;
+  }
  }
  static void RemovePreviousBuilds(string executable){
   try{
