@@ -129,11 +129,14 @@ partial class Notes {
    Notice(Loc("Non se puido cambiar o nome do ficheiro no escritorio. Comproba se xa existe outro co mesmo nome.","No se pudo renombrar el archivo del escritorio. Comprueba si ya existe otro con ese nombre.","Ezin izan da mahaigaineko fitxategiaren izena aldatu. Egiaztatu izen bereko beste bat dagoen.","No s’ha pogut canviar el nom del fitxer de l’escriptori. Comprova si ja n’hi ha un amb aquest nom."));
   }
  }
- readonly Button updateButton=new Button{Width=218,Dock=DockStyle.Right};
+ readonly Button updateButton=new Button{Width=38,Dock=DockStyle.Right};
  bool checkingUpdate,manualRequested,restartPending;
  void UpdateCaption(){
-  updateButton.Text=checkingUpdate?Loc("Comprobando…","Comprobando…","Egiaztatzen…","Comprovant…"):
+  string caption=checkingUpdate?Loc("Comprobando…","Comprobando…","Egiaztatzen…","Comprovant…"):
    Loc("Buscar actualizacións","Buscar actualizaciones","Bilatu eguneratzeak","Cerca actualitzacions");
+  updateButton.Text=checkingUpdate?"…":"↻";
+  updateButton.AccessibleName=caption;
+  dayTip.SetToolTip(updateButton,caption);
  }
  static string VisibleVersion(Version v){return v.Build==0&&v.Revision==0?v.ToString(2):v.ToString();}
  async void CheckUpdates(bool manual=false){
