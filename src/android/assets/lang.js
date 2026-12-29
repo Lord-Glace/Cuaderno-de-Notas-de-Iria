@@ -126,8 +126,9 @@ Object.assign(words,{
 'Android puede retrasar el aviso.':['Android pode atrasar o aviso.','Androidek abisua atzeratu dezake.','Android pot endarrerir l’avís.'],
 'Notificaciones desactivadas':['Notificacións desactivadas','Jakinarazpenak desgaituta','Notificacions desactivades'],
 'No se pudo programar el aviso':['Non se puido programar o aviso','Ezin izan da abisua programatu','No s’ha pogut programar l’avís'],
-'Escribe una nota y elige una hora':['Escribe unha nota e escolle unha hora','Idatzi oharra eta aukeratu ordua','Escriu una nota i tria una hora'],
-'Elige una hora futura':['Escolle unha hora futura','Aukeratu geroagoko ordu bat','Tria una hora futura']
+'Fecha del aviso':['Data do aviso','Abisuaren data','Data de l’avís'],
+'Escribe una nota y elige fecha y hora':['Escribe unha nota e escolle a data e a hora','Idatzi ohar bat eta aukeratu data eta ordua','Escriu una nota i tria la data i l’hora'],
+'Elige una fecha y hora futuras':['Escolle unha data e unha hora futuras','Aukeratu etorkizuneko data eta ordua','Tria una data i una hora futures']
 })
 
 Object.assign(words,{

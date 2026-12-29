@@ -1,4 +1,4 @@
-CUADERNO DE NOTAS DE IRIA · ANDROID 2.0
+CUADERNO DE NOTAS DE IRIA · ANDROID 2.1
 
 Primer uso
 Al abrir el cuaderno y al volver desde segundo plano, Android solicita identificación. Utiliza la huella u otro método biométrico admitido, o el PIN, patrón o contraseña del dispositivo. Si no tienes bloqueo de pantalla, configúralo primero. Cualquier persona que pueda desbloquear el móvil por estos medios podrá abrir el cuaderno.
@@ -36,8 +36,8 @@ En Windows elige Exportar cuaderno y pasa el archivo .curuxa al móvil. Desde Ar
 En Notas toca el nombre para editar o eliminar alumnos y la cabecera para configurar, mover o eliminar actividades. El lápiz permite escribir observaciones. En Calendario toca un día para editar la anotación común. La pestaña Final requiere las tres evaluaciones. Archivo permite imprimir como PDF.
 
 Recordatorios del calendario
-Toca un día, escribe la anotación, marca Notificar y elige una hora futura. Pulsa Guardar y concede el permiso de notificaciones si Android lo solicita. Si ves Permitir alarmas exactas, puedes conceder ese permiso para evitar retrasos. Cada día admite un aviso. Se usa la hora local del dispositivo. Para cambiar el aviso, vuelve a editar la nota. Para cancelarlo, desmarca Notificar y guarda, o elimina la anotación.
-La notificación oculta el contenido de la nota. Tócala para leerla. Las horas se incluyen en el cuaderno cifrado de Android. Windows 2.5 conserva las horas. Los avisos se reciben en Android. Si sincronizas en otro móvil, revisa sus permisos de notificaciones.
+Toca un día, escribe la anotación, marca Notificar y elige la fecha y la hora del aviso. Por defecto se usa el día de la anotación. Puedes elegir otro día, por ejemplo el anterior. Pulsa Guardar y concede el permiso de notificaciones si Android lo solicita. Si ves Permitir alarmas exactas, puedes conceder ese permiso para evitar retrasos. Cada día admite un aviso. Se usa la hora local del dispositivo. Para cambiar el aviso, vuelve a editar la nota. Para cancelarlo, desmarca Notificar y guarda, o elimina la anotación.
+La notificación oculta el contenido de la nota. Tócala para leerla. Las fechas y horas de aviso se incluyen en el cuaderno cifrado de Android. Windows 2.5 conserva las fechas y horas. Los avisos se reciben en Android. Si sincronizas en otro móvil, revisa sus permisos de notificaciones.
 
 Pruebas
 Prueba primero con datos ficticios. Se comprobó la emisión del código en GitHub. Las pruebas de intercambio de cuadernos usaron respuestas simuladas.

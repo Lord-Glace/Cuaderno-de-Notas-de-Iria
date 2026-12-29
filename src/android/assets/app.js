@@ -16,7 +16,7 @@ function validate(d){
  d.calendar=d.calendar||{};
  if(d.reminders){
  if(typeof d.reminders!=='object'||Array.isArray(d.reminders))throw Error();
- for(let [k,v] of Object.entries(d.reminders))if(!d.calendar[k]||typeof v!=='string'||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(v))delete d.reminders[k]
+ for(let [k,v] of Object.entries(d.reminders))if(!d.calendar[k]||typeof v!=='string'||!/^(?:\d{4}-\d{2}-\d{2}T)?([01][0-9]|2[0-3]):[0-5][0-9]$/.test(v))delete d.reminders[k]
  }
  let keys=new Set();
  for(let x of d.items){
@@ -139,16 +139,17 @@ function openReminder(){
 }
 function day(n){
  let d=new Date(month.getFullYear(),month.getMonth(),n),key=iso(d),old=(db.reminders||{})[key]||'';
- let now=new Date(Date.now()+120000),clock=old||(key===iso(now)?pad(now.getHours())+':'+pad(now.getMinutes()):'09:00');
+ let now=new Date(Date.now()+120000),alertDate=old.includes('T')?old.slice(0,10):key,clock=old.slice(-5)||(key===iso(now)?pad(now.getHours())+':'+pad(now.getMinutes()):'09:00');
  let html='<textarea rows="4" id="obs">'+esc(db.calendar[key])+'</textarea>'+check('Notificar','notify',!!old)+
- '<div id="when"><label>'+t('Hora')+'<input type="time" id="clock" value="'+esc(clock)+'"></label>'+
+ '<div id="when"><label>'+t('Fecha del aviso')+'<input type="date" id="alertDate" value="'+esc(alertDate)+'"></label><label>'+t('Hora')+'<input type="time" id="clock" value="'+esc(clock)+'"></label>'+
  (!Iria.notifications()?btn(t('Permitir notificaciones'),'Iria.alarmSettings(false)'):'')+
  (!Iria.precise()?'<p class="sub">'+t('Android puede retrasar el aviso.')+'</p>'+btn(t('Permitir alarmas exactas'),'Iria.alarmSettings(true)'):'')+'</div>';
  if(db.calendar[key])html+=btn(t('Eliminar'),"$('obs').value='';$('notify').checked=false;accept()",'danger');
  box(d.toLocaleDateString(db.locale,{day:'numeric',month:'long',year:'numeric'}),html,()=>{
-  let v=$('obs').value.trim(),at=$('notify').checked?$('clock').value:'';
-  if($('notify').checked&&(!v||!at)){toast(t('Escribe una nota y elige una hora'));return false}
-  if(at&&at!==old&&!(new Date(key+'T'+at).getTime()>Date.now())){toast(t('Elige una hora futura'));return false}
+  let v=$('obs').value.trim(),date=$('alertDate').value,time=$('clock').value;
+  let at=$('notify').checked&&date&&time?(date===key?time:date+'T'+time):'';
+  if($('notify').checked&&(!v||!at)){toast(t('Escribe una nota y elige fecha y hora'));return false}
+  if(at&&at!==old&&!(new Date(date+'T'+time).getTime()>Date.now())){toast(t('Elige una fecha y hora futuras'));return false}
   change(()=>{
    if(v)db.calendar[key]=v;else delete db.calendar[key];
    if(!db.reminders)db.reminders={};
@@ -175,7 +176,7 @@ function files(){
  '<p class="sub">'+(linked?esc(Iria.login())+'/Cuaderno-Data · <span id="syncLabel">'+esc(syncLabel())+'</span>':t('Repositorio privado · solo para Iria'))+'</p></section>'+
  '<section><details><summary>'+t('Copias del cuaderno')+'</summary>'+btn(t('Exportar cuaderno'),"ask('book')")+btn(t('Importar cuaderno'),"ask('read')")+btn(t('Recuperar copia anterior'),'restoreAll()')+'</details></section>'+
  '<section><details><summary>'+t('Ajustes')+' · GitHub</summary>'+account+'</details></section>'+
- '<section><details><summary>'+t("Cuaderno de Notas de Iria")+' · Android 2.0</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
+ '<section><details><summary>'+t("Cuaderno de Notas de Iria")+' · Android 2.1</summary>'+btn(t('Buscar actualizaciones'),'Iria.updates(true)')+'</details></section>'
 }
 function disconnect(){
  if(flight){toast(t('Sincronizando…'));return}

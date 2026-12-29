@@ -18,10 +18,10 @@ public final class Reminder extends BroadcastReceiver {
   return n.areNotificationsEnabled()&&(ch==null||ch.getImportance()!=NotificationManager.IMPORTANCE_NONE);
  }
  static String text(String locale,boolean title){
-  if("eu".equals(locale))return title?"Egutegia":"Gaurko ohar bat duzu. Sakatu ikusteko.";
-  if("ca".equals(locale))return title?"Calendari":"Tens una anotació per avui. Toca per veure-la.";
-  if("es".equals(locale))return title?"Calendario":"Tienes una anotación para hoy. Toca para verla.";
-  return title?"Calendario":"Tes unha anotación para hoxe. Toca para vela.";
+  if("eu".equals(locale))return title?"Egutegia":"Egutegian ohar bat duzu. Sakatu ikusteko.";
+  if("ca".equals(locale))return title?"Calendari":"Tens una anotació al calendari. Toca per veure-la.";
+  if("es".equals(locale))return title?"Calendario":"Tienes una anotación en el calendario. Toca para verla.";
+  return title?"Calendario":"Tes unha anotación no calendario. Toca para vela.";
  }
  static void notifyDay(Context c,String lang,String date){
   if(!enabled(c))return;
@@ -31,7 +31,7 @@ public final class Reminder extends BroadcastReceiver {
    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
   PendingIntent tap=PendingIntent.getActivity(c,date.hashCode(),open,FLAGS);
   Notification note=new Notification.Builder(c,CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info)
-   .setContentTitle(text(lang,true)+" · Iria").setContentText(text(lang,false))
+   .setContentTitle(text(lang,true)+" · Iria").setContentText(LocalDate.parse(date).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))+" · "+text(lang,false))
    .setContentIntent(tap).setVisibility(Notification.VISIBILITY_PRIVATE)
    .setCategory(Notification.CATEGORY_REMINDER).setAutoCancel(true).build();
   n.notify(date,1,note);
@@ -43,15 +43,16 @@ public final class Reminder extends BroadcastReceiver {
   JSONObject times=db.optJSONObject("reminders"),notes=db.optJSONObject("calendar");
   long now=System.currentTimeMillis(),next=Long.MAX_VALUE;
   ZoneId zone=ZoneId.systemDefault();
-  String due=null;
+  java.util.List<String> due=new java.util.ArrayList<>();
   if(times!=null&&notes!=null)for(Iterator<String> it=times.keys();it.hasNext();){
    String key=it.next();
    if(notes.optString(key,"").trim().isEmpty())continue;
    try{
-    LocalDate date=LocalDate.parse(key);
-    long at=date.atTime(LocalTime.parse(times.getString(key))).atZone(zone).toInstant().toEpochMilli();
+    String value=times.getString(key);
+    LocalDateTime alarmTime=LocalDateTime.parse(value.contains("T")?value:key+"T"+value);
+    long at=alarmTime.atZone(zone).toInstant().toEpochMilli();
     if(at>now)next=Math.min(next,at);
-    else if(at==fired&&date.equals(LocalDate.now(zone)))due=key;
+    else if(at==fired&&alarmTime.toLocalDate().equals(LocalDate.now(zone)))due.add(key);
    }catch(DateTimeException ignored){}
   }
   AlarmManager am=c.getSystemService(AlarmManager.class);
@@ -64,7 +65,7 @@ public final class Reminder extends BroadcastReceiver {
    catch(SecurityException e){precise=false;}
    if(!precise)am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,next,pi);
   }
-  if(due!=null)notifyDay(c,db.optString("locale"),due);
+  for(String day:due)notifyDay(c,db.optString("locale"),day);
  }
  public void onReceive(Context c,Intent intent){
   PendingResult result=goAsync();
